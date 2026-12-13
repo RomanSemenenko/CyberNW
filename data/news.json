@@ -5,7 +5,7 @@
     "url": "https://tryhackme.com/resources/blog/kubernetes-and-container-security-for-beginners",
     "source": "TryHackMe",
     "category": "red-team",
-    "published": "2026-12-13T23:08:24.017042+00:00",
+    "published": "2026-12-13T23:37:06.379555+00:00",
     "readTime": 6,
     "summary": "Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: Kubernetes and Container Security for Beginners: How Attacks Work and How to Defend Them Most Kubernetes security failures start with a default nobody changed: a dashboard left open, a pod allowed to talk to everything, a credential sitting where any compromised container can read it..",
     "image": "https://blog.tryhackme.com/content/images/2026/12/Kubernetes-and-Container-Security-for-Beginners_-How-Attacks-Work-and-How-to-Defend-Them.svg"
@@ -16,7 +16,7 @@
     "url": "https://tryhackme.com/resources/blog/free-cyber-security-learning-plan",
     "source": "TryHackMe",
     "category": "red-team",
-    "published": "2026-12-13T23:08:23.804243+00:00",
+    "published": "2026-12-13T23:37:06.051218+00:00",
     "readTime": 6,
     "summary": "Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: The Complete Free Cyber Security Learning Plan: What to Do, In What Order Learn how networks, operating systems and the web work first, then get comfortable on the Linux command line. Add security concepts, practise across attack and defence in free hands-on labs, then choose one direction, such as a SOC analyst or a web tester..",
     "image": "https://blog.tryhackme.com/content/images/2026/12/The-Complete-Free-Cyber-Security-Learning-Plan_-What-to-Do--In-What-Order.svg"
@@ -27,7 +27,7 @@
     "url": "https://tryhackme.com/resources/blog/ai-security-training-in-2027",
     "source": "TryHackMe",
     "category": "red-team",
-    "published": "2026-12-13T23:08:23.609259+00:00",
+    "published": "2026-12-13T23:37:05.763497+00:00",
     "readTime": 6,
     "summary": "Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: AI Security Training in 2027: What to Look For and How the Platforms Compare You can start AI security training for free this afternoon, so the real decision for 2027 is what's worth paying for. Prices run from free browser games to a SANS course listed at $5,250..",
     "image": "https://blog.tryhackme.com/content/images/2026/12/AI-Security-Training-in-2027_-What-to-Look-For-and-How-the-Platforms-Compare.svg"
