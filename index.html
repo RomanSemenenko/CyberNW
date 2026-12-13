@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CyberNW</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon.svg">
+    <meta name="theme-color" content="#0b0d12">
+    <meta name="apple-mobile-web-app-title" content="CyberNW">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div id="app">
+        <nav class="navbar">
+            <div class="nav-content">
+                <div class="nav-brand">CyberNW</div>
+
+                <div class="nav-filters">
+                    <button class="filter-btn active" data-category="all">All</button>
+                    <button class="filter-btn" data-category="threat-intel">Threat Intel</button>
+                    <button class="filter-btn" data-category="soc-vuln">SOC &amp; CVEs</button>
+                    <button class="filter-btn" data-category="red-team">Red Team</button>
+                    <button class="filter-btn" data-category="saved">Saved</button>
+                </div>
+
+                <div class="nav-controls">
+                    <div class="time-toggle-group">
+                        <button class="time-pill active" data-time="30">All Feed</button>
+                        <button class="time-pill" data-time="1">Today</button>
+                    </div>
+
+                    <div class="search-wrapper">
+                        <input type="text" id="searchInput" placeholder="Search news...">
+                    </div>
+
+                    <div class="toggle-wrapper">
+                        <label class="switch">
+                            <input type="checkbox" id="hideReadToggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="toggle-label">Hide Read</span>
+                    </div>
+
+                    <div class="quick-tools-wrapper">
+                        <button id="quickToolsBtn" class="btn-glass">Quick Tools ▾</button>
+                        <div id="quickToolsMenu" class="dropdown-menu">
+                            <a href="https://threatmap.checkpoint.com/" target="_blank" rel="noopener">Check Point Live Threat Map</a>
+                            <a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK®</a>
+                            <a href="https://nvd.nist.gov/" target="_blank" rel="noopener">NIST NVD</a>
+                            <a href="https://docs.metasploit.com/docs/using-metasploit/intermediate/exploit-ranking.html" target="_blank" rel="noopener">Metasploit Exploit Ranking</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <section id="hero-section" class="hero-section">
+                <div id="hero-carousel" class="hero-carousel"></div>
+                <div id="hero-dots" class="hero-dots"></div>
+            </section>
+
+            <div id="rails-container" class="rails-container"></div>
+        </main>
+
+        <div id="article-modal" class="modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <button class="close-btn" id="modalCloseBtn">×</button>
+                <div id="modal-body"></div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

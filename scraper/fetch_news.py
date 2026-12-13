@@ -1,0 +1,394 @@
+import os
+import re
+import html
+import json
+import time
+import calendar
+import hashlib
+from urllib.parse import urljoin
+from datetime import datetime, timedelta, timezone
+
+import feedparser
+import requests
+from bs4 import BeautifulSoup
+
+DATA_FILE = 'data/news.json'
+MAX_ITEMS = 40
+MAX_PER_SOURCE = 3
+RATIO_BLUE = 0.75
+
+USER_AGENT = (
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+    'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+)
+HEADERS = {
+    'User-Agent': USER_AGENT,
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+}
+
+SOURCES = [
+    # Threat Intelligence (30-day window so deep reports are always available)
+    {
+        'name': 'Mandiant / GTIG',
+        'category': 'threat-intel',
+        'urls': [
+            'https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/',
+            'https://cloud.google.com/blog/topics/threat-intelligence/rss'
+        ],
+        'max_age_days': 30
+    },
+    {
+        'name': 'The DFIR Report',
+        'category': 'threat-intel',
+        'urls': [
+            'https://thedfirreport.com/feed/',
+            'https://thedfirreport.com/feed/atom/'
+        ],
+        'max_age_days': 90
+    },
+    {
+        'name': 'JPCERT/CC',
+        'category': 'threat-intel',
+        'urls': ['https://blogs.jpcert.or.jp/en/atom.xml'],
+        'max_age_days': 30
+    },
+    # SOC & Vulnerabilities (7-day window)
+    {
+        'name': 'SANS ISC',
+        'category': 'soc-vuln',
+        'urls': ['https://isc.sans.edu/rssfeed_full.xml'],
+        'max_age_days': 7
+    },
+    {
+        'name': 'BleepingComputer',
+        'category': 'soc-vuln',
+        'urls': ['https://www.bleepingcomputer.com/feed/'],
+        'max_age_days': 7
+    },
+    {
+        'name': 'The Hacker News',
+        'category': 'soc-vuln',
+        'urls': ['https://feeds.feedburner.com/TheHackersNews'],
+        'max_age_days': 7
+    },
+    {
+        'name': 'Krebs on Security',
+        'category': 'soc-vuln',
+        'urls': ['https://krebsonsecurity.com/feed/'],
+        'max_age_days': 14
+    },
+    # Red Team & Vulnerability Research (7-14 day window)
+    {
+        'name': 'PortSwigger Research',
+        'category': 'red-team',
+        'urls': ['https://portswigger.net/research/rss'],
+        'max_age_days': 14
+    },
+    {
+        'name': 'Google Project Zero',
+        'category': 'red-team',
+        'urls': ['https://googleprojectzero.blogspot.com/feeds/posts/default'],
+        'max_age_days': 30
+    },
+    {
+        'name': 'TrustedSec',
+        'category': 'red-team',
+        'urls': ['https://trustedsec.com/feed.rss'],
+        'max_age_days': 14
+    }
+]
+
+CISA_KEV_URL = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
+
+
+def clean_text(raw_html):
+    if not raw_html:
+        return ""
+    unescaped = html.unescape(raw_html)
+    text = BeautifulSoup(unescaped, 'html.parser').get_text(" ", strip=True)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def estimate_read_time(text):
+    words = len(text.split())
+    return max(2, min(15, words // 180 + 2))
+
+
+def parse_entry_date(entry):
+    for key in ('published_parsed', 'updated_parsed', 'created_parsed'):
+        parsed = entry.get(key)
+        if parsed:
+            try:
+                return datetime.fromtimestamp(calendar.timegm(parsed), tz=timezone.utc)
+            except Exception:
+                pass
+    return datetime.now(timezone.utc)
+
+
+def extract_feed_image(entry, raw_summary):
+    media = entry.get('media_content') or entry.get('media_thumbnail') or []
+    if isinstance(media, list):
+        for item in media:
+            if isinstance(item, dict) and item.get('url'):
+                return item['url']
+    for link in entry.get('links', []):
+        if str(link.get('type', '')).startswith('image/') and link.get('href'):
+            return link['href']
+    if raw_summary:
+        soup = BeautifulSoup(html.unescape(raw_summary), 'html.parser')
+        img = soup.find('img', src=True)
+        if img and not img['src'].startswith('data:'):
+            return img['src']
+    return ""
+
+
+def get_og_image(url):
+    if not url:
+        return ""
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=6, allow_redirects=True)
+        if resp.status_code != 200:
+            return ""
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        for attr in ({'property': 'og:image'}, {'name': 'twitter:image'}):
+            tag = soup.find('meta', attrs=attr)
+            if tag and tag.get('content'):
+                return urljoin(url, tag['content'].strip())
+    except Exception:
+        pass
+    return ""
+
+
+def fetch_cisa_kev():
+    articles = []
+    try:
+        resp = requests.get(CISA_KEV_URL, headers=HEADERS, timeout=12)
+        data = resp.json()
+        vulns = sorted(
+            data.get('vulnerabilities', []),
+            key=lambda v: v.get('dateAdded', ''),
+            reverse=True
+        )
+        cutoff = datetime.now(timezone.utc) - timedelta(days=14)
+        for vuln in vulns:
+            date_added = vuln.get('dateAdded', '')
+            try:
+                dt = datetime.strptime(date_added, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+            except Exception:
+                continue
+            if dt < cutoff:
+                continue
+
+            cve_id = vuln.get('cveID', 'CVE')
+            vendor = vuln.get('vendorProject', '')
+            product = vuln.get('product', '')
+            title = f"{cve_id}: {vendor} {product} Active Exploitation".strip()
+            desc = clean_text(vuln.get('shortDescription', ''))
+            action = clean_text(vuln.get('requiredAction', ''))
+            summary = f"{desc} Action: {action}".strip()
+
+            articles.append({
+                'id': hashlib.md5(cve_id.encode()).hexdigest(),
+                'title': title,
+                'url': f"https://nvd.nist.gov/vuln/detail/{cve_id}",
+                'source': 'CISA KEV',
+                'category': 'soc-vuln',
+                'published': dt.isoformat(),
+                'readTime': 2,
+                'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                'image': ""
+            })
+            if len(articles) >= MAX_PER_SOURCE:
+                break
+    except Exception as e:
+        print(f"[!] CISA KEV error: {e}")
+    return articles
+
+
+def fetch_tryhackme():
+    articles = []
+    base_url = 'https://tryhackme.com/resources/blog'
+    try:
+        resp = requests.get(base_url, headers=HEADERS, timeout=12)
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        seen = set()
+        for a in soup.find_all('a', href=True):
+            href = a['href']
+            if '/resources/blog/' not in href or href.rstrip('/') == '/resources/blog':
+                continue
+            full_url = urljoin('https://tryhackme.com', href.split('?')[0])
+            if full_url in seen:
+                continue
+            title = clean_text(a.get_text(" ", strip=True))
+            title = re.sub(r'^(Blog|Careers|Threats|Newsroom)\s*•\s*\d+\s*min\s*read\s*', '', title, flags=re.IGNORECASE)
+            if len(title) < 15:
+                continue
+            seen.add(full_url)
+            og_img = get_og_image(full_url)
+            articles.append({
+                'id': hashlib.md5(full_url.encode()).hexdigest(),
+                'title': title,
+                'url': full_url,
+                'source': 'TryHackMe',
+                'category': 'red-team',
+                'published': datetime.now(timezone.utc).isoformat(),
+                'readTime': 6,
+                'summary': f"Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: {title}.",
+                'image': og_img
+            })
+            if len(articles) >= MAX_PER_SOURCE:
+                break
+    except Exception as e:
+        print(f"[!] TryHackMe error: {e}")
+    return articles
+
+
+def fetch_single_source(src):
+    name = src['name']
+    category = src['category']
+    cutoff = datetime.now(timezone.utc) - timedelta(days=src['max_age_days'])
+
+    for url in src['urls']:
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=12, allow_redirects=True)
+            if resp.status_code != 200:
+                continue
+            feed = feedparser.parse(resp.content)
+            if not feed.entries:
+                continue
+
+            items = []
+            for entry in feed.entries:
+                dt = parse_entry_date(entry)
+                if dt < cutoff:
+                    continue
+
+                title = clean_text(entry.get('title', ''))
+                link = entry.get('link', '').strip()
+                if not title or not link:
+                    continue
+
+                raw_summary = entry.get('summary') or entry.get('description') or ''
+                summary = clean_text(raw_summary)
+                if not summary:
+                    summary = f"Technical report from {name}: {title}."
+
+                img = extract_feed_image(entry, raw_summary)
+                if not img:
+                    img = get_og_image(link)
+
+                items.append({
+                    'id': hashlib.md5(link.encode()).hexdigest(),
+                    'title': title,
+                    'url': link,
+                    'source': name,
+                    'category': category,
+                    'published': dt.isoformat(),
+                    'readTime': estimate_read_time(summary),
+                    'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                    'image': img
+                })
+                if len(items) >= MAX_PER_SOURCE:
+                    break
+
+            if items:
+                return items
+        except Exception as e:
+            print(f"[!] {name} ({url}) error: {e}")
+    return []
+
+
+
+def fetch_dfir_html_fallback():
+    articles = []
+    try:
+        resp = requests.get('https://thedfirreport.com/', headers=HEADERS, timeout=12)
+        if resp.status_code != 200:
+            print(f"[!] The DFIR Report HTTP {resp.status_code}")
+            return []
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        seen = set()
+        for art in soup.find_all('article'):
+            a = art.find('a', href=True)
+            if not a:
+                continue
+            link = a['href'].strip()
+            if not link.startswith('https://thedfirreport.com/20') or link in seen:
+                continue
+            heading = art.find(['h1', 'h2', 'h3'])
+            title = clean_text(heading.get_text() if heading else a.get_text())
+            if len(title) < 12:
+                continue
+            seen.add(link)
+            p = art.find('p')
+            summary = clean_text(p.get_text()) if p else f"Intrusion case study from The DFIR Report: {title}."
+            img_tag = art.find('img', src=True)
+            img = img_tag['src'] if img_tag and not img_tag['src'].startswith('data:') else get_og_image(link)
+            articles.append({
+                'id': hashlib.md5(link.encode()).hexdigest(),
+                'title': title,
+                'url': link,
+                'source': 'The DFIR Report',
+                'category': 'threat-intel',
+                'published': datetime.now(timezone.utc).isoformat(),
+                'readTime': 12,
+                'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                'image': img
+            })
+            if len(articles) >= MAX_PER_SOURCE:
+                break
+    except Exception as e:
+        print(f"[!] The DFIR Report fallback error: {e}")
+    return articles
+
+
+def main():
+    os.makedirs('data', exist_ok=True)
+    print("Fetching curated cybersecurity intelligence...")
+
+    all_articles = []
+    all_articles.extend(fetch_cisa_kev())
+    for src in SOURCES:
+        fetched = fetch_single_source(src)
+        if not fetched and src['name'] == 'The DFIR Report':
+            fetched = fetch_dfir_html_fallback()
+        print(f"  - {src['name']}: {len(fetched)} items")
+        all_articles.extend(fetched)
+    thm = fetch_tryhackme()
+    print(f"  - TryHackMe: {len(thm)} items")
+    all_articles.extend(thm)
+
+    # Deduplicate by URL and normalized title
+    seen_urls = set()
+    seen_titles = set()
+    unique = []
+    for item in all_articles:
+        norm_title = re.sub(r'[^a-z0-9]', '', item['title'].lower())[:60]
+        if item['url'] in seen_urls or norm_title in seen_titles:
+            continue
+        seen_urls.add(item['url'])
+        seen_titles.add(norm_title)
+        unique.append(item)
+
+    unique.sort(key=lambda x: x['published'], reverse=True)
+
+    blue_pool = [a for a in unique if a['category'] in ('threat-intel', 'soc-vuln')]
+    red_pool = [a for a in unique if a['category'] == 'red-team']
+
+    blue_limit = int(MAX_ITEMS * RATIO_BLUE)
+    red_limit = MAX_ITEMS - blue_limit
+
+    curated = blue_pool[:blue_limit] + red_pool[:red_limit]
+    curated.sort(key=lambda x: x['published'], reverse=True)
+
+    with open(DATA_FILE, 'w', encoding='utf-8') as f:
+        json.dump(curated, f, indent=2, ensure_ascii=False)
+
+    ti_count = sum(1 for a in curated if a['category'] == 'threat-intel')
+    soc_count = sum(1 for a in curated if a['category'] == 'soc-vuln')
+    red_count = sum(1 for a in curated if a['category'] == 'red-team')
+    print(f"\nSaved {len(curated)} total articles -> threat-intel: {ti_count}, soc-vuln: {soc_count}, red-team: {red_count}")
+
+
+if __name__ == '__main__':
+    main()
