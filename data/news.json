@@ -5,7 +5,7 @@
     "url": "https://tryhackme.com/resources/blog/kubernetes-and-container-security-for-beginners",
     "source": "TryHackMe",
     "category": "red-team",
-    "published": "2026-12-13T23:37:06.379555+00:00",
+    "published": "2026-12-14T12:51:32.192404+00:00",
     "readTime": 6,
     "summary": "Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: Kubernetes and Container Security for Beginners: How Attacks Work and How to Defend Them Most Kubernetes security failures start with a default nobody changed: a dashboard left open, a pod allowed to talk to everything, a credential sitting where any compromised container can read it..",
     "image": "https://blog.tryhackme.com/content/images/2026/12/Kubernetes-and-Container-Security-for-Beginners_-How-Attacks-Work-and-How-to-Defend-Them.svg"
@@ -16,7 +16,7 @@
     "url": "https://tryhackme.com/resources/blog/free-cyber-security-learning-plan",
     "source": "TryHackMe",
     "category": "red-team",
-    "published": "2026-12-13T23:37:06.051218+00:00",
+    "published": "2026-12-14T12:51:31.878735+00:00",
     "readTime": 6,
     "summary": "Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: The Complete Free Cyber Security Learning Plan: What to Do, In What Order Learn how networks, operating systems and the web work first, then get comfortable on the Linux command line. Add security concepts, practise across attack and defence in free hands-on labs, then choose one direction, such as a SOC analyst or a web tester..",
     "image": "https://blog.tryhackme.com/content/images/2026/12/The-Complete-Free-Cyber-Security-Learning-Plan_-What-to-Do--In-What-Order.svg"
@@ -27,21 +27,109 @@
     "url": "https://tryhackme.com/resources/blog/ai-security-training-in-2027",
     "source": "TryHackMe",
     "category": "red-team",
-    "published": "2026-12-13T23:37:05.763497+00:00",
+    "published": "2026-12-14T12:51:31.608454+00:00",
     "readTime": 6,
     "summary": "Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: AI Security Training in 2027: What to Look For and How the Platforms Compare You can start AI security training for free this afternoon, so the real decision for 2027 is what's worth paying for. Prices run from free browser games to a SANS course listed at $5,250..",
     "image": "https://blog.tryhackme.com/content/images/2026/12/AI-Security-Training-in-2027_-What-to-Look-For-and-How-the-Platforms-Compare.svg"
   },
   {
-    "id": "4e721ec6493c1a904fb0b6182cc8eb79",
-    "title": "Cloudflare to stop its 1.1.1.1 DNS service in Belgium on January 2",
-    "url": "https://www.bleepingcomputer.com/news/security/cloudflare-to-stop-its-1111-dns-service-in-belgium-on-january-2/",
+    "id": "c6eca24f9cdd8c3eeb9cebe25409d3fa",
+    "title": "Microsoft says December security updates may fail on some PCs",
+    "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-says-december-windows-updates-may-fail-on-some-pcs/",
     "source": "BleepingComputer",
     "category": "soc-vuln",
-    "published": "2026-12-13T15:26:13+00:00",
+    "published": "2026-12-14T11:46:23+00:00",
     "readTime": 2,
-    "summary": "Cloudflare will withdraw its 1.1.1.1 public DNS resolver from Belgium on January 2, 2027, following a court order requiring it to block access to copyright-infringing websites. [...]",
-    "image": "https://www.bleepstatic.com/content/hl-images/2026/12/11/cloudflare-belgium.jpg"
+    "summary": "Microsoft is investigating December 2026 security update installation failures affecting systems after installing updates released since October. [...]",
+    "image": "https://www.bleepstatic.com/content/hl-images/2026/12/14/Windows-Update-error.jpg"
+  },
+  {
+    "id": "c6236da5524b788a048a860e2ee3cfe4",
+    "title": "Your CI/CD Pipeline Has Production Access. Who Controls It?",
+    "url": "https://thehackernews.com/2026/12/your-cicd-pipeline-has-production.html",
+    "source": "The Hacker News",
+    "category": "soc-vuln",
+    "published": "2026-12-14T11:40:03+00:00",
+    "readTime": 2,
+    "summary": "CI/CD pipeline security requires controlling who can modify workflows, which production systems jobs can access and how deployment credentials are used. CI/CD workflows with production access should be governed like any other privileged identity. A typical deployment job might...",
+    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiguFMsoD-KSk8Xr41SntD7YxvawSE1mQeJNb9VlMbRH_uJvYgt7LJr3SzpRpJ5Xu-rXFRYyMayWw47k-4KGATCiFvgHktPqqYciwyEci7YN8YvuLYbsDQpe2RiC7YwPPaaStZbvJzCK_KnAu488jI4i5vXJCc0L2ro_4ugaZFuWvxfPb1CcRYYY0Nh-SY/s1600/keeper-sec.jpg"
+  },
+  {
+    "id": "6e0cb2cacdb74ffd9fe7044a18bf6832",
+    "title": "Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows",
+    "url": "https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html",
+    "source": "The Hacker News",
+    "category": "soc-vuln",
+    "published": "2026-12-14T10:59:08+00:00",
+    "readTime": 2,
+    "summary": "Some official Windows installers and in-app updates for Mailbird Next, the rebuilt version of the Mailbird email client, were modified to include malware, the company said over the weekend. The malware gave a potential attacker a way into an affected computer, and the company ...",
+    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiyjufa4WH-gwZG87Nx0CJ_YmG5Bl46lkaI5zcJjhbr-0KbGKT38S4h4cHPw1YYPS3Koi9QUpLWViVaVhr_dhS5_v-UPTQYrpBe6-urLNhip6pY2PMNXpPtgfrb7e7TkY3cOuK6wYl6GMTOUjR1IjKe04m_UEvfxITL5SSIyQ6Ptcep1Ux44Y69PoOb6LU/s1600/mailbird.jpg"
+  },
+  {
+    "id": "ad31ffa5ea0d0e2207aa4535d6e20a0c",
+    "title": "Deloitte discloses data breach affecting employee payroll info",
+    "url": "https://www.bleepingcomputer.com/news/security/deloitte-discloses-data-breach-affecting-employee-payroll-info/",
+    "source": "BleepingComputer",
+    "category": "soc-vuln",
+    "published": "2026-12-14T10:40:07+00:00",
+    "readTime": 2,
+    "summary": "Accounting and consulting giant Deloitte is notifying employees that attackers accessed their payroll records and personal information in September. [...]",
+    "image": "https://www.bleepstatic.com/content/hl-images/2026/12/14/deloitte__headpic.jpg"
+  },
+  {
+    "id": "a76ae775d5d9b0974e6247fa15740e77",
+    "title": "Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers",
+    "url": "https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html",
+    "source": "The Hacker News",
+    "category": "soc-vuln",
+    "published": "2026-12-14T10:03:00+00:00",
+    "readTime": 2,
+    "summary": "Ethereum blockchain explorer and search engine Etherscan disclosed on Monday that some of its servers were compromised by exploiting two recently disclosed security flaws in Microsoft ASP.NET and Internet Information Services (IIS), known as NemesIIS and IIS2Bleed, respectivel...",
+    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgw746_jxrU3OTbYNuxrqemhYbOjMzxtbmKby75sPivuICLfn147kfgPafLDZ37SitSqnZx1_01BvmbMTwjDdaOgWgz4HP8fNP-KHeE9VDpp0uKy-kdQiv8QMm92hxQMuS1rDN8uHLQtjTkqzesokCTsdOgBby2Buci4CheSQt4qp8CaTBE2HuD6ov6Kdje/s1600/etherscan.jpg"
+  },
+  {
+    "id": "27e1cfb64703f4e271750bb1246be70b",
+    "title": "Microsoft releases emergency fix for Windows Bluetooth issues",
+    "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-releases-emergency-fix-for-windows-bluetooth-issues/",
+    "source": "BleepingComputer",
+    "category": "soc-vuln",
+    "published": "2026-12-14T08:44:29+00:00",
+    "readTime": 2,
+    "summary": "Microsoft has released emergency updates to resolve a known issue that causes Bluetooth hands-free calling issues after installing this month's Windows 11 KB5135566 security update. [...]",
+    "image": "https://www.bleepstatic.com/content/hl-images/2026/12/09/Windows-11.jpg"
+  },
+  {
+    "id": "9de290bdbe5e393e7ae6c9fba116cf87",
+    "title": "Multiple Stages Phishing with Lure Stored in an HTML , (Mon, Dec 14th)",
+    "url": "https://isc.sans.edu/diary/rss/33622",
+    "source": "SANS ISC",
+    "category": "soc-vuln",
+    "published": "2026-12-14T06:30:32+00:00",
+    "readTime": 2,
+    "summary": "Here is an interesting phishing email that I received a couple of days ago. The mail was themed \"December Salaris Bonus\" with an attached HTML file that contained no malware binary but a nice credential stealin kit.",
+    "image": "https://isc.sans.edu/images/logos/isc/large.png"
+  },
+  {
+    "id": "d5a1489983b1d72bccacbcf0c7caba2e",
+    "title": "Challenges in Developing a Long-Term Response to AI-Assisted Cyber Attacks: Lessons from Tracking Attack Infrastructure",
+    "url": "https://blogs.jpcert.or.jp/en/2026/12/midterm_report_aof_attacks_en.html",
+    "source": "JPCERT/CC",
+    "category": "threat-intel",
+    "published": "2026-12-14T06:30:00+00:00",
+    "readTime": 2,
+    "summary": "In response to the recent series of unau...",
+    "image": "https://blogs.jpcert.or.jp/en/.assets/thumbnail/01-d4e055af-800wi.jpg"
+  },
+  {
+    "id": "f928527a90fa13628361d327210da6fa",
+    "title": "ISC Stormcast For Monday, December 14th, 2026 https://isc.sans.edu/podcastdetail/10216, (Mon, Dec 14th)",
+    "url": "https://isc.sans.edu/diary/rss/33620",
+    "source": "SANS ISC",
+    "category": "soc-vuln",
+    "published": "2026-12-14T02:00:02+00:00",
+    "readTime": 2,
+    "summary": "(c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
+    "image": "https://isc.sans.edu/images/logos/isc/large.png"
   },
   {
     "id": "5f0be6a252929b6c8fd7213fc6a97903",
@@ -55,28 +143,6 @@
     "image": "https://isc.sans.edu/images/logos/isc/large.png"
   },
   {
-    "id": "f9b852c8b3891d6451083c5d7970558e",
-    "title": "China-Linked Hackers Use Nepal-Tibet Flood Lures in Sliver Phishing Campaign Targeting Over 200",
-    "url": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html",
-    "source": "The Hacker News",
-    "category": "soc-vuln",
-    "published": "2026-12-13T06:14:43+00:00",
-    "readTime": 2,
-    "summary": "A China-nexus threat actor has been observed leveraging lures related to the August 2026 Nepal-Tibet floods to target Tibetan organizations with an aim to deliver the Sliver implant. The targeted spear-phishing campaigns have been attributed to a cyber espionage group that Vol...",
-    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiPC6u4vOwsk9BhT2hvoh4709QHIc6_3io-JyRkAC2jgL2SgbXHGyzpOmmYV9e674P6GvMgKS5hY5bG3_j0TQkniuNxtSRUXvAMao0lLf_cYgRsVPU2Es62YgvqTdPO-F03UBXqmROOOHXo1XstJC5rznpR4U2B3Yg6gBGUWnJGakuu_8ExGgSOJczbMMdJ/s1600/chinese-nepal.jpg"
-  },
-  {
-    "id": "2810d5defa613777988000347826c425",
-    "title": "EVE Online data breach exposes players' real-world identities",
-    "url": "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/",
-    "source": "BleepingComputer",
-    "category": "soc-vuln",
-    "published": "2026-12-12T17:50:56+00:00",
-    "readTime": 2,
-    "summary": "Icelandic video game developer Fenris Creations warns it suffered a data breach affecting EVE Online players that allows a threat actor to link their in-game characters to their real-world identities. [...]",
-    "image": "https://www.bleepstatic.com/content/hl-images/2026/12/12/eve-online.jpg"
-  },
-  {
     "id": "c375f901587f2fa9b64514714c66b085",
     "title": "Pwned as intended: weaponizing documentation at scale",
     "url": "https://portswigger.net/research/pwned-as-intended",
@@ -88,50 +154,6 @@
     "image": "https://portswigger.net/cms/images/98/15/dd78-twittercard-pwned_as_intended_x.png"
   },
   {
-    "id": "91382e24e61c9be2feeda98cbaacd98c",
-    "title": "AI-powered cyberattacks can be disrupted by Tetris, Breakout",
-    "url": "https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/",
-    "source": "BleepingComputer",
-    "category": "soc-vuln",
-    "published": "2026-12-12T15:16:54+00:00",
-    "readTime": 2,
-    "summary": "AI agents conducting security assessments of an AWS environment got sidetracked by video games, spending significant time and resources on them in an experiment trying to determine if such distractions could slow AI-driven cyberattacks. [...]",
-    "image": "https://www.bleepstatic.com/content/hl-images/2026/12/11/robot-tetris.jpg"
-  },
-  {
-    "id": "26c3c081d9c1b4833e1c577243b8e21d",
-    "title": "Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps",
-    "url": "https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html",
-    "source": "The Hacker News",
-    "category": "soc-vuln",
-    "published": "2026-12-12T11:48:35+00:00",
-    "readTime": 2,
-    "summary": "A flaw in Ledger devices can allow an attacker to derive a private key once that key has signed enough transactions, the hardware wallet maker said yesterday. It affects Taproot accounts that sent bitcoin using a Ledger Bitcoin app older than version 2.6.0, as well as 7 other ...",
-    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhB0c1n3jza7Gj12G5r3LvSPBre5oa2CVFKTGzkEe7tDQuS7UsL5MNZgBqtm8NO4sOHS2X7QEF-Qm7SxsLS3rnVnHaMKzKS48C5kWrVzbWetJiVyBmlIFJayWiK_VeaZphL7jfJ7UOKjRq3yg3WCiSqNaO8SZpqlAQZx9je-q9eD2BvfVhroKo8i7t3DB3o/s1600/leger.png"
-  },
-  {
-    "id": "029faedbd1c7f731aac0671be04c14ae",
-    "title": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline",
-    "url": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html",
-    "source": "The Hacker News",
-    "category": "soc-vuln",
-    "published": "2026-12-12T10:53:27+00:00",
-    "readTime": 2,
-    "summary": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday. It called them a \"small subset\" and said it has told them directly. HCP Terraform is the company's hosted Terraform service. It has been offline since Wednesday, when t...",
-    "image": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjIWHRolW6VYP-ASE7_1pX5zTQyBV2aJUtmoYZudzBBODqG1Y9Bk53Z23jiwKmXiP9UN_Ax_Lj6Ip1268nELmrbKNtWurMzW-TDS97NdfVciOVgIMYvqeRBZM7h_WwUT-37iZr1d5Ewozw7zQqvUeGQUTKvfbZwmqPopbnog7m-RzCtJHLFVpQ2K-i-T3Y/s1600/hash-corp.jpg"
-  },
-  {
-    "id": "1df9eeedda85525c9201693f0dafa5b8",
-    "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\", (Fri, Dec 11th)",
-    "url": "https://isc.sans.edu/diary/rss/33616",
-    "source": "SANS ISC",
-    "category": "soc-vuln",
-    "published": "2026-12-11T18:57:58+00:00",
-    "readTime": 2,
-    "summary": "We decided to move the Infocon back to \"Green\". As always, we use the Infocon to alert to changes and to draw attention to issues requiring immediate action. At this point, \"NemesIIS\", \"IIS2Bleed,\" and related issues have reached \"steady state\". We will keep monitoring and may...",
-    "image": "https://isc.sans.edu/images/logos/isc/large.png"
-  },
-  {
     "id": "f268b23120fc482bf16282f1828d1dd2",
     "title": "Sanctioned Exchange Cryptomus Rebrands, Embraces Botnet Model",
     "url": "https://krebsonsecurity.com/2026/12/sanctioned-exchange-cryptomus-rebrands-embraces-botnet-model/",
@@ -141,17 +163,6 @@
     "readTime": 2,
     "summary": "Cryptomus, a cybercrime-friendly cryptocurrency exchange recently sanctioned by the United Kingdom for processing billions of dollars in transactions benefiting Russian banks, is now undertaking its fifth reincarnation. In the weeks since the U.K. sanctions, Cryptomus -- curre...",
     "image": ""
-  },
-  {
-    "id": "1459beaf0397f8c78ada452001596bcb",
-    "title": "The Best Gift You Can Give This Holiday Season: A Secure Network, (Thu, Dec 10th)",
-    "url": "https://isc.sans.edu/diary/rss/33604",
-    "source": "SANS ISC",
-    "category": "soc-vuln",
-    "published": "2026-12-11T12:37:07+00:00",
-    "readTime": 2,
-    "summary": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1]. The vulnerability was first disclosed in May 2013, but its CVE entry (CVE-2024-12847, CVSS 3.1 score 9.8) w...",
-    "image": "https://isc.sans.edu/diaryimages/images/Dec_2026_1_1.png"
   },
   {
     "id": "5cd13c93aeddffc31f960cd91a08ef9e",
@@ -273,17 +284,6 @@
     "readTime": 2,
     "summary": "In October 2026, JPCERT/CC observed atta...",
     "image": "https://blogs.jpcert.or.jp/en/.assets/thumbnail/flow-800wi.png"
-  },
-  {
-    "id": "77142db39c2c5eff737da0d26c991e30",
-    "title": "CJDoor: A Backdoor Abusing cjdns",
-    "url": "https://blogs.jpcert.or.jp/en/2026/12/cjdoor.html",
-    "source": "JPCERT/CC",
-    "category": "threat-intel",
-    "published": "2026-12-04T04:00:00+00:00",
-    "readTime": 2,
-    "summary": "In July 2026, Cisco Talos published research [1] on UAT-7810, a threat actor involved in building Operational Relay Box (ORB) networks. The report describes UAT-7810's involvement in building and expanding an ORB network known as LapDogs, along with several malware...",
-    "image": "https://blogs.jpcert.or.jp/en/.assets/thumbnail/cjdoor07-800wi.png"
   },
   {
     "id": "a4aebaddc75e18f774237a4e8563616f",
