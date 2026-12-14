@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 DATA_FILE = 'data/news.json'
 MAX_ITEMS = 40
 MAX_PER_SOURCE = 3
+MAX_TG_POSTS_PER_RUN = 10
 RATIO_BLUE = 0.75
 
 USER_AGENT = (
@@ -26,8 +27,13 @@ HEADERS = {
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 }
 
+CATEGORY_TAGS = {
+    'threat-intel': '🕵️ #ThreatIntel',
+    'soc-vuln': '🛡️ #SOC_CVEs',
+    'red-team': '⚔️ #RedTeam'
+}
+
 SOURCES = [
-    # Threat Intelligence (30-day window so deep reports are always available)
     {
         'name': 'Mandiant / GTIG',
         'category': 'threat-intel',
@@ -52,7 +58,6 @@ SOURCES = [
         'urls': ['https://blogs.jpcert.or.jp/en/atom.xml'],
         'max_age_days': 30
     },
-    # SOC & Vulnerabilities (7-day window)
     {
         'name': 'SANS ISC',
         'category': 'soc-vuln',
@@ -77,7 +82,6 @@ SOURCES = [
         'urls': ['https://krebsonsecurity.com/feed/'],
         'max_age_days': 14
     },
-    # Red Team & Vulnerability Research (7-14 day window)
     {
         'name': 'PortSwigger Research',
         'category': 'red-team',
@@ -220,7 +224,12 @@ def fetch_tryhackme():
             if full_url in seen:
                 continue
             title = clean_text(a.get_text(" ", strip=True))
-            title = re.sub(r'^(Blog|Careers|Threats|Newsroom)\s*•\s*\d+\s*min\s*read\s*', '', title, flags=re.IGNORECASE)
+            title = re.sub(
+                r'^(Blog|Careers|Threats|Newsroom)\s*•\s*\d+\s*min\s*read\s*',
+                '',
+                title,
+                flags=re.IGNORECASE
+            )
             if len(title) < 15:
                 continue
             seen.add(full_url)
@@ -240,6 +249,48 @@ def fetch_tryhackme():
                 break
     except Exception as e:
         print(f"[!] TryHackMe error: {e}")
+    return articles
+
+
+def fetch_dfir_html_fallback():
+    articles = []
+    try:
+        resp = requests.get('https://thedfirreport.com/', headers=HEADERS, timeout=12)
+        if resp.status_code != 200:
+            return []
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        seen = set()
+        for art in soup.find_all('article'):
+            a = art.find('a', href=True)
+            if not a:
+                continue
+            link = a['href'].strip()
+            if not link.startswith('https://thedfirreport.com/20') or link in seen:
+                continue
+            heading = art.find(['h1', 'h2', 'h3'])
+            title = clean_text(heading.get_text() if heading else a.get_text())
+            if len(title) < 12:
+                continue
+            seen.add(link)
+            p = art.find('p')
+            summary = clean_text(p.get_text()) if p else f"Intrusion case study from The DFIR Report: {title}."
+            img_tag = art.find('img', src=True)
+            img = img_tag['src'] if img_tag and not img_tag['src'].startswith('data:') else get_og_image(link)
+            articles.append({
+                'id': hashlib.md5(link.encode()).hexdigest(),
+                'title': title,
+                'url': link,
+                'source': 'The DFIR Report',
+                'category': 'threat-intel',
+                'published': datetime.now(timezone.utc).isoformat(),
+                'readTime': 12,
+                'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                'image': img
+            })
+            if len(articles) >= MAX_PER_SOURCE:
+                break
+    except Exception as e:
+        print(f"[!] The DFIR Report fallback error: {e}")
     return articles
 
 
@@ -298,53 +349,97 @@ def fetch_single_source(src):
     return []
 
 
+def send_telegram_notifications(new_articles):
+    token = os.environ.get('TG_BOT_TOKEN', '').strip()
+    chat_id = os.environ.get('TG_CHAT_ID', '').strip()
 
-def fetch_dfir_html_fallback():
-    articles = []
-    try:
-        resp = requests.get('https://thedfirreport.com/', headers=HEADERS, timeout=12)
-        if resp.status_code != 200:
-            print(f"[!] The DFIR Report HTTP {resp.status_code}")
-            return []
-        soup = BeautifulSoup(resp.text, 'html.parser')
-        seen = set()
-        for art in soup.find_all('article'):
-            a = art.find('a', href=True)
-            if not a:
-                continue
-            link = a['href'].strip()
-            if not link.startswith('https://thedfirreport.com/20') or link in seen:
-                continue
-            heading = art.find(['h1', 'h2', 'h3'])
-            title = clean_text(heading.get_text() if heading else a.get_text())
-            if len(title) < 12:
-                continue
-            seen.add(link)
-            p = art.find('p')
-            summary = clean_text(p.get_text()) if p else f"Intrusion case study from The DFIR Report: {title}."
-            img_tag = art.find('img', src=True)
-            img = img_tag['src'] if img_tag and not img_tag['src'].startswith('data:') else get_og_image(link)
-            articles.append({
-                'id': hashlib.md5(link.encode()).hexdigest(),
-                'title': title,
-                'url': link,
-                'source': 'The DFIR Report',
-                'category': 'threat-intel',
-                'published': datetime.now(timezone.utc).isoformat(),
-                'readTime': 12,
-                'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
-                'image': img
-            })
-            if len(articles) >= MAX_PER_SOURCE:
-                break
-    except Exception as e:
-        print(f"[!] The DFIR Report fallback error: {e}")
-    return articles
+    if not token or not chat_id:
+        print("Telegram secrets not configured; skipping Telegram push.")
+        return
+
+    if not new_articles:
+        print("No new articles to post to Telegram.")
+        return
+
+    api_base = f"https://api.telegram.org/bot{token}"
+    posted = 0
+
+    for art in new_articles[:MAX_TG_POSTS_PER_RUN]:
+        cat_tag = CATEGORY_TAGS.get(art.get('category', ''), '#CyberSec')
+        source = html.escape(art.get('source', 'CyberNW'))
+        title = html.escape(art.get('title', ''))
+        summary = html.escape(art.get('summary', ''))
+        url = art.get('url', 'https://romansemenenko.github.io/CyberNW/')
+        read_time = art.get('readTime', 3)
+        image_url = (art.get('image') or '').strip()
+
+        message_html = (
+            f"{cat_tag} • <b>{source}</b>\n\n"
+            f"<b><a href=\"{url}\">{title}</a></b>\n\n"
+            f"{summary}\n\n"
+            f"⏱ {read_time} min read  |  <a href=\"{url}\">Read Original ↗</a>  •  <a href=\"https://romansemenenko.github.io/CyberNW/\">Open CyberNW</a>"
+        )
+
+        sent = False
+        if image_url.startswith('http') and len(message_html) <= 1000:
+            try:
+                r = requests.post(
+                    f"{api_base}/sendPhoto",
+                    json={
+                        'chat_id': chat_id,
+                        'photo': image_url,
+                        'caption': message_html,
+                        'parse_mode': 'HTML'
+                    },
+                    timeout=12
+                )
+                if r.status_code == 200 and r.json().get('ok'):
+                    sent = True
+            except Exception:
+                pass
+
+        if not sent:
+            try:
+                r = requests.post(
+                    f"{api_base}/sendMessage",
+                    json={
+                        'chat_id': chat_id,
+                        'text': message_html,
+                        'parse_mode': 'HTML',
+                        'disable_web_page_preview': False
+                    },
+                    timeout=12
+                )
+                if r.status_code == 200 and r.json().get('ok'):
+                    sent = True
+                else:
+                    print(f"[!] Telegram sendMessage failed: {r.text}")
+            except Exception as e:
+                print(f"[!] Telegram request error: {e}")
+
+        if sent:
+            posted += 1
+            time.sleep(1.5)
+
+    print(f"Posted {posted} article(s) to Telegram.")
 
 
 def main():
     os.makedirs('data', exist_ok=True)
     print("Fetching curated cybersecurity intelligence...")
+
+    old_ids = set()
+    old_urls = set()
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                for item in json.load(f):
+                    if item.get('id'):
+                        old_ids.add(item['id'])
+                    if item.get('url'):
+                        old_urls.add(item['url'])
+        except Exception as e:
+            print(f"[!] Could not read previous {DATA_FILE}: {e}")
 
     all_articles = []
     all_articles.extend(fetch_cisa_kev())
@@ -358,7 +453,6 @@ def main():
     print(f"  - TryHackMe: {len(thm)} items")
     all_articles.extend(thm)
 
-    # Deduplicate by URL and normalized title
     seen_urls = set()
     seen_titles = set()
     unique = []
@@ -388,6 +482,17 @@ def main():
     soc_count = sum(1 for a in curated if a['category'] == 'soc-vuln')
     red_count = sum(1 for a in curated if a['category'] == 'red-team')
     print(f"\nSaved {len(curated)} total articles -> threat-intel: {ti_count}, soc-vuln: {soc_count}, red-team: {red_count}")
+
+    new_articles = [
+        a for a in curated
+        if a['id'] not in old_ids and a['url'] not in old_urls
+    ]
+    new_articles.reverse()
+
+    if not new_articles and os.environ.get('TG_FORCE_LATEST', '').lower() == 'true' and curated:
+        new_articles = [curated[0]]
+
+    send_telegram_notifications(new_articles)
 
 
 if __name__ == '__main__':

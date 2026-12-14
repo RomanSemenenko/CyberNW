@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 */3 * * *'
   workflow_dispatch:
+    inputs:
+      send_test_post:
+        description: 'Send the latest article to Telegram as a test if no brand-new articles appeared'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -23,7 +29,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r scraper/requirements.txt
 
-      - name: Fetch latest news
+      - name: Fetch latest news & notify Telegram
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_FORCE_LATEST: ${{ github.event.inputs.send_test_post || 'false' }}
         run: python scraper/fetch_news.py
 
       - name: Commit and push updated feed
