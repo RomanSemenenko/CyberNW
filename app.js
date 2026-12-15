@@ -421,7 +421,7 @@ function openArticleModal(article) {
         <h1 class="modal-title">${cleanTitle}</h1>
         <p class="modal-date">${new Date(article.published).toLocaleDateString()} • ${article.readTime} min read</p>
         <div class="modal-scroll-area">
-            <div class="modal-description">${formattedBody}</div>
+            <div class="modal-scroll-area"><div class="modal-description">${formatArticleBody(article.content || article.summary || '')}</div></div>
             </div>
         <div id="gemma-output"></div>
         <div class="modal-actions">
