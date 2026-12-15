@@ -16,6 +16,7 @@ DATA_FILE = 'data/news.json'
 MAX_ITEMS = 40
 MAX_PER_SOURCE = 3
 MAX_TG_POSTS_PER_RUN = 10
+MAX_CONTENT_CHARS = 12000
 RATIO_BLUE = 0.75
 
 USER_AGENT = (
@@ -104,6 +105,13 @@ SOURCES = [
 
 CISA_KEV_URL = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
 
+NOISE_PATTERNS = (
+    'share this article', 'follow us on', 'subscribe to our',
+    'all rights reserved', 'privacy policy', 'terms of service',
+    'cookie policy', 'related articles', 'leave a reply',
+    'sign up for', 'read more:'
+)
+
 
 def clean_text(raw_html):
     if not raw_html:
@@ -113,9 +121,94 @@ def clean_text(raw_html):
     return re.sub(r'\s+', ' ', text).strip()
 
 
+def extract_paragraphs_from_soup(soup):
+    for tag in soup(['script', 'style', 'nav', 'header', 'footer', 'aside', 'form', 'noscript', 'svg', 'iframe', 'button']):
+        tag.decompose()
+
+    for noisy in soup.select('.share, .social-share, .related-posts, .comments, .sidebar, .newsletter, .cookie-banner, .breadcrumb, .author-bio'):
+        noisy.decompose()
+
+    selectors = [
+        'article',
+        '[itemprop="articleBody"]',
+        '.post-content',
+        '.entry-content',
+        '.article-body',
+        '.article-content',
+        '.post-body',
+        '.blog-post-content',
+        '.story-body',
+        '.c-article-body',
+        '#article-body',
+        'main'
+    ]
+
+    best_container = None
+    best_score = 0
+    for sel in selectors:
+        for el in soup.select(sel):
+            score = sum(len(p.get_text(" ", strip=True)) for p in el.find_all('p'))
+            if score > best_score:
+                best_score = score
+                best_container = el
+
+    root = best_container if (best_container and best_score > 180) else (soup.body or soup)
+
+    paragraphs = []
+    seen = set()
+    for el in root.find_all(['h2', 'h3', 'p', 'li', 'pre']):
+        if el.name == 'li' and el.find(['p', 'ul', 'ol']):
+            continue
+        raw = el.get_text("\n" if el.name == 'pre' else " ", strip=True)
+        txt = raw.strip() if el.name == 'pre' else re.sub(r'\s+', ' ', raw).strip()
+        if not txt:
+            continue
+
+        low = txt.lower()
+        if any(pat in low for pat in NOISE_PATTERNS) and len(txt) < 140:
+            continue
+
+        if el.name in ('p', 'li') and len(txt) < 28:
+            continue
+
+        key = low[:120]
+        if key in seen:
+            continue
+        seen.add(key)
+        paragraphs.append(txt)
+
+    result = []
+    total = 0
+    for p in paragraphs:
+        if total + len(p) + 2 > MAX_CONTENT_CHARS:
+            break
+        result.append(p)
+        total += len(p) + 2
+
+    return "\n\n".join(result)
+
+
+def extract_rich_html_text(raw_html):
+    if not raw_html:
+        return ""
+    soup = BeautifulSoup(html.unescape(raw_html), 'html.parser')
+    structured = extract_paragraphs_from_soup(soup)
+    if len(structured) >= 120:
+        return structured
+    return clean_text(raw_html)
+
+
+def make_short_summary(full_text, fallback=""):
+    source_txt = re.sub(r'\s+', ' ', (full_text or fallback)).strip()
+    if len(source_txt) <= 360:
+        return source_txt
+    cut = source_txt[:357].rsplit(' ', 1)[0]
+    return (cut or source_txt[:357]) + '...'
+
+
 def estimate_read_time(text):
-    words = len(text.split())
-    return max(2, min(15, words // 180 + 2))
+    words = len((text or '').split())
+    return max(2, min(20, words // 190 + 1))
 
 
 def parse_entry_date(entry):
@@ -146,21 +239,26 @@ def extract_feed_image(entry, raw_summary):
     return ""
 
 
-def get_og_image(url):
+def fetch_page_details(url):
     if not url:
-        return ""
+        return "", ""
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=6, allow_redirects=True)
+        resp = requests.get(url, headers=HEADERS, timeout=9, allow_redirects=True)
         if resp.status_code != 200:
-            return ""
+            return "", ""
         soup = BeautifulSoup(resp.text, 'html.parser')
+
+        og_img = ""
         for attr in ({'property': 'og:image'}, {'name': 'twitter:image'}):
             tag = soup.find('meta', attrs=attr)
             if tag and tag.get('content'):
-                return urljoin(url, tag['content'].strip())
+                og_img = urljoin(url, tag['content'].strip())
+                break
+
+        full_text = extract_paragraphs_from_soup(soup)
+        return og_img, full_text
     except Exception:
-        pass
-    return ""
+        return "", ""
 
 
 def fetch_cisa_kev():
@@ -186,10 +284,23 @@ def fetch_cisa_kev():
             cve_id = vuln.get('cveID', 'CVE')
             vendor = vuln.get('vendorProject', '')
             product = vuln.get('product', '')
+            vuln_name = clean_text(vuln.get('vulnerabilityName', ''))
             title = f"{cve_id}: {vendor} {product} Active Exploitation".strip()
             desc = clean_text(vuln.get('shortDescription', ''))
             action = clean_text(vuln.get('requiredAction', ''))
-            summary = f"{desc} Action: {action}".strip()
+            due_date = clean_text(vuln.get('dueDate', ''))
+            notes = clean_text(vuln.get('notes', ''))
+
+            parts = [
+                f"Vulnerability: {vuln_name}" if vuln_name else "",
+                f"Vendor / Product: {vendor} {product}".strip(),
+                f"Description: {desc}" if desc else "",
+                f"Required Mitigation Action: {action}" if action else "",
+                f"Federal Remediation Due Date: {due_date}" if due_date else "",
+                f"References: {notes}" if notes else ""
+            ]
+            full_content = "\n\n".join(p for p in parts if p)
+            short_summary = make_short_summary(f"{desc} Action: {action}".strip())
 
             articles.append({
                 'id': hashlib.md5(cve_id.encode()).hexdigest(),
@@ -199,7 +310,8 @@ def fetch_cisa_kev():
                 'category': 'soc-vuln',
                 'published': dt.isoformat(),
                 'readTime': 2,
-                'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                'summary': short_summary,
+                'content': full_content,
                 'image': ""
             })
             if len(articles) >= MAX_PER_SOURCE:
@@ -233,7 +345,8 @@ def fetch_tryhackme():
             if len(title) < 15:
                 continue
             seen.add(full_url)
-            og_img = get_og_image(full_url)
+            og_img, page_text = fetch_page_details(full_url)
+            full_content = page_text or f"Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: {title}."
             articles.append({
                 'id': hashlib.md5(full_url.encode()).hexdigest(),
                 'title': title,
@@ -241,8 +354,9 @@ def fetch_tryhackme():
                 'source': 'TryHackMe',
                 'category': 'red-team',
                 'published': datetime.now(timezone.utc).isoformat(),
-                'readTime': 6,
-                'summary': f"Hands-on cybersecurity walkthrough and threat analysis from TryHackMe: {title}.",
+                'readTime': estimate_read_time(full_content),
+                'summary': make_short_summary(full_content),
+                'content': full_content,
                 'image': og_img
             })
             if len(articles) >= MAX_PER_SOURCE:
@@ -273,9 +387,13 @@ def fetch_dfir_html_fallback():
                 continue
             seen.add(link)
             p = art.find('p')
-            summary = clean_text(p.get_text()) if p else f"Intrusion case study from The DFIR Report: {title}."
+            excerpt = clean_text(p.get_text()) if p else f"Intrusion case study from The DFIR Report: {title}."
             img_tag = art.find('img', src=True)
-            img = img_tag['src'] if img_tag and not img_tag['src'].startswith('data:') else get_og_image(link)
+            img = img_tag['src'] if img_tag and not img_tag['src'].startswith('data:') else ""
+            og_img, page_text = fetch_page_details(link)
+            if not img:
+                img = og_img
+            full_content = page_text if len(page_text) > len(excerpt) else excerpt
             articles.append({
                 'id': hashlib.md5(link.encode()).hexdigest(),
                 'title': title,
@@ -283,8 +401,9 @@ def fetch_dfir_html_fallback():
                 'source': 'The DFIR Report',
                 'category': 'threat-intel',
                 'published': datetime.now(timezone.utc).isoformat(),
-                'readTime': 12,
-                'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                'readTime': estimate_read_time(full_content),
+                'summary': make_short_summary(full_content, excerpt),
+                'content': full_content,
                 'image': img
             })
             if len(articles) >= MAX_PER_SOURCE:
@@ -319,14 +438,21 @@ def fetch_single_source(src):
                 if not title or not link:
                     continue
 
+                raw_content = ""
+                if entry.get('content') and isinstance(entry['content'], list):
+                    raw_content = entry['content'][0].get('value', '')
                 raw_summary = entry.get('summary') or entry.get('description') or ''
-                summary = clean_text(raw_summary)
-                if not summary:
-                    summary = f"Technical report from {name}: {title}."
 
-                img = extract_feed_image(entry, raw_summary)
+                feed_text = extract_rich_html_text(raw_content or raw_summary)
+                img = extract_feed_image(entry, raw_content or raw_summary)
+
+                page_img, page_text = fetch_page_details(link)
                 if not img:
-                    img = get_og_image(link)
+                    img = page_img
+
+                full_content = page_text if len(page_text) > len(feed_text) else feed_text
+                if not full_content:
+                    full_content = f"Technical report from {name}: {title}."
 
                 items.append({
                     'id': hashlib.md5(link.encode()).hexdigest(),
@@ -335,8 +461,9 @@ def fetch_single_source(src):
                     'source': name,
                     'category': category,
                     'published': dt.isoformat(),
-                    'readTime': estimate_read_time(summary),
-                    'summary': (summary[:277] + '...') if len(summary) > 280 else summary,
+                    'readTime': estimate_read_time(full_content),
+                    'summary': make_short_summary(full_content),
+                    'content': full_content[:MAX_CONTENT_CHARS],
                     'image': img
                 })
                 if len(items) >= MAX_PER_SOURCE:
@@ -426,7 +553,7 @@ def send_telegram_notifications(new_articles):
 
 def main():
     os.makedirs('data', exist_ok=True)
-    print("Fetching curated cybersecurity intelligence...")
+    print("Fetching curated cybersecurity intelligence with full article text...")
 
     old_ids = set()
     old_urls = set()

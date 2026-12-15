@@ -884,3 +884,49 @@ input:checked + .slider:before {
     border-radius: 20px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
+
+/* Full Article Reader Layout in Modal */
+.modal-content {
+    max-width: 720px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.modal-scroll-area {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+    min-height: 0;
+    padding-right: 8px;
+    margin-bottom: 18px;
+}
+
+.modal-description {
+    margin-bottom: 0;
+    font-size: 0.96rem;
+    line-height: 1.68;
+    color: #e2e8f0;
+}
+
+.modal-description p {
+    margin: 0 0 14px 0;
+}
+
+.modal-description p:last-child {
+    margin-bottom: 0;
+}
+
+.modal-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}

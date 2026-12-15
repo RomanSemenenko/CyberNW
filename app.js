@@ -59,6 +59,25 @@ const modal = document.getElementById('article-modal');
 const modalBody = document.getElementById('modal-body');
 const toast = document.getElementById('toast');
 
+function escapeHtml(str) {
+    if (!str) return '';
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function formatArticleBody(text) {
+    if (!text) return '';
+    return text
+        .split(/\n{2,}/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => `<p>${escapeHtml(p)}</p>`)
+        .join('');
+}
+
 function decodeAndClean(str) {
     if (!str) return '';
     const txt = document.createElement('textarea');
@@ -222,7 +241,7 @@ function applyFilters() {
 
         const matchesSearch = !searchString ||
             item.title.toLowerCase().includes(searchString) ||
-            item.summary.toLowerCase().includes(searchString) ||
+            (item.content || item.summary || '').toLowerCase().includes(searchString) ||
             item.source.toLowerCase().includes(searchString);
 
         const matchesRead = !hideRead || !readIds.includes(item.id);
@@ -388,7 +407,8 @@ function showToast(message) {
 
 function openArticleModal(article) {
     const cleanTitle = decodeAndClean(article.title);
-    const cleanSummary = decodeAndClean(article.summary);
+    const fullBody = article.content || article.summary || '';
+    const formattedBody = formatArticleBody(fullBody);
     const catLabel = CATEGORY_LABELS[article.category] || article.category;
     const savedIds = JSON.parse(localStorage.getItem('cybernw_saved') || '[]');
     const isSaved = savedIds.includes(article.id);
@@ -400,7 +420,9 @@ function openArticleModal(article) {
         </div>
         <h1 class="modal-title">${cleanTitle}</h1>
         <p class="modal-date">${new Date(article.published).toLocaleDateString()} • ${article.readTime} min read</p>
-        <div class="modal-description">${cleanSummary}</div>
+        <div class="modal-scroll-area">
+            <div class="modal-description">${formattedBody}</div>
+            </div>
         <div id="gemma-output"></div>
         <div class="modal-actions">
             <button id="btn-read" class="btn-action primary">Read Original</button>
@@ -456,7 +478,7 @@ function handleGemini(article) {
         `Title: ${decodeAndClean(article.title)}`,
         `Source: ${article.source}`,
         `URL: ${article.url}`,
-        `Summary: ${decodeAndClean(article.summary)}`,
+        `Article Content:\n${(article.content || article.summary || '').slice(0, 6500)}`,
         '',
         'Please provide:',
         '1) Executive Summary',
@@ -487,7 +509,7 @@ async function handleLocalGemma(article, btn) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 model: 'gemma4:26b-mlx',
-                prompt: `Provide a concise English SOC Analyst brief for this article:\nTitle: ${decodeAndClean(article.title)}\nSource: ${article.source}\nSummary: ${decodeAndClean(article.summary)}\n\nStructure strictly as:\n1) Incident Summary\n2) Extracted IoCs & CVEs\n3) MITRE ATT&CK Tactics/Techniques`,
+                prompt: `Provide a concise English SOC Analyst brief for this article:\nTitle: ${decodeAndClean(article.title)}\nSource: ${article.source}\nArticle Content:\n${(article.content || article.summary || '').slice(0, 6500)}\n\nStructure strictly as:\n1) Incident Summary\n2) Extracted IoCs & CVEs\n3) MITRE ATT&CK Tactics/Techniques`,
                 stream: false
             })
         });
