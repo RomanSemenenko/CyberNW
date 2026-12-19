@@ -349,6 +349,13 @@
     return "flashcards";
   }
 
+
+  function syncDbStatsBodyClass() {
+    if (!document || !document.body) return;
+    const show = state.visible && state.tab === "library";
+    document.body.classList.toggle("tr-show-db-stats", show);
+  }
+
   function setTab(tab) {
     state.tab = tab;
     try {
@@ -356,6 +363,7 @@
     } catch {
       // Ignore replaceState issues
     }
+    syncDbStatsBodyClass();
     render();
   }
 
@@ -1079,6 +1087,7 @@
       return;
     }
 
+    syncDbStatsBodyClass();
     if (!state.loaded) return;
 
     const stats = computeStats();
@@ -1522,6 +1531,7 @@
     },
     onHide() {
       state.visible = false;
+      syncDbStatsBodyClass();
     }
   };
 })();

@@ -59,6 +59,7 @@ const heroPrevBtn = document.getElementById('heroPrevBtn');
 const heroNextBtn = document.getElementById('heroNextBtn');
 const searchInput = document.getElementById('searchInput');
 const hideReadToggle = document.getElementById('hideReadToggle');
+let mobileTodayToggle = null;
 const filterBtns = document.querySelectorAll('.filter-btn');
 const timePills = document.querySelectorAll('.time-pill');
 const quickToolsBtn = document.getElementById('quickToolsBtn');
@@ -274,6 +275,25 @@ async function init() {
     hideReadToggle.checked = hideRead;
 
     setupEventListeners();
+    const controlsEl = document.querySelector('.nav-controls');
+    if (controlsEl && !document.getElementById('mobileTodayWrap')) {
+        const wrap = document.createElement('label');
+        wrap.id = 'mobileTodayWrap';
+        wrap.className = 'toggle-wrapper news-only mobile-today-wrap';
+        wrap.innerHTML = '<span class="switch"><input type="checkbox" id="mobileTodayToggle"><span class="slider round"></span></span><span class="toggle-label">Today</span>';
+        const timeGroup = controlsEl.querySelector('.time-toggle-group');
+        if (timeGroup) timeGroup.insertAdjacentElement('afterend', wrap);
+        mobileTodayToggle = document.getElementById('mobileTodayToggle');
+        if (mobileTodayToggle) {
+            mobileTodayToggle.addEventListener('change', (e) => {
+                currentTimeFilter = e.target.checked ? '1' : '30';
+                timePills.forEach(p => p.classList.toggle('active', p.dataset.time === currentTimeFilter));
+                applyFilters();
+            });
+        }
+    }
+    setupMobileCategoryMenu();
+
     setupHeroGestures();
     switchView(getViewFromHash(), { updateHash: false });
 
@@ -688,12 +708,24 @@ function openArticleModal(article) {
             <button type="button" id="btn-gemini" class="btn-action">Analyze in Gemini</button>
             <button type="button" id="btn-gemma" class="btn-action">Local Gemma Report</button>
         </div>
+        <div class="modal-actions modal-actions--mobile-icons">
+            <button type="button" id="btn-read-m" class="btn-action primary btn-read-full">Read Original</button>
+            <button type="button" id="btn-save-m" class="btn-action btn-icon-action" aria-label="Save" title="Save">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button type="button" id="btn-gemini-m" class="btn-action btn-icon-action" aria-label="Analyze in Gemini" title="Analyze in Gemini">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z"/></svg>
+            </button>
+        </div>
     `;
 
     document.getElementById('btn-read').addEventListener('click', () => handleRead(article));
     document.getElementById('btn-save').addEventListener('click', () => handleSave(article));
     document.getElementById('btn-gemini').addEventListener('click', () => handleGemini(article));
     document.getElementById('btn-gemma').addEventListener('click', (e) => handleLocalGemma(article, e.currentTarget));
+    document.getElementById('btn-read-m')?.addEventListener('click', () => handleRead(article));
+    document.getElementById('btn-save-m')?.addEventListener('click', () => handleSave(article));
+    document.getElementById('btn-gemini-m')?.addEventListener('click', () => handleGemini(article));
 
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
@@ -843,6 +875,69 @@ async function handleLocalGemma(article, btn) {
             btn.disabled = false;
         }
     }
+}
+
+
+function setupMobileCategoryMenu() {
+    const trigger = document.getElementById('mobileCatTrigger');
+    const dropdown = document.getElementById('mobileCatDropdown');
+    if (!trigger || !dropdown) return;
+
+    const items = [
+        { type: 'cat', value: 'all', label: 'All' },
+        { type: 'cat', value: 'threat-intel', label: 'Threat Intel' },
+        { type: 'cat', value: 'soc-vuln', label: 'SOC & CVEs' },
+        { type: 'cat', value: 'red-team', label: 'Red Team' },
+        { type: 'cat', value: 'saved', label: 'Saved' },
+        { type: 'view', value: 'training', label: 'Training' }
+    ];
+
+    const syncLabel = () => {
+        const activeLabel = currentView === 'training'
+            ? 'Training'
+            : (items.find(i => i.type === 'cat' && i.value === currentCategory)?.label || 'All');
+        trigger.textContent = `${activeLabel} ▾`;
+        dropdown.querySelectorAll('button').forEach(btn => {
+            const isAct = (btn.dataset.view === 'training' && currentView === 'training')
+                || (btn.dataset.cat && currentView === 'news' && btn.dataset.cat === currentCategory);
+            btn.classList.toggle('active', isAct);
+        });
+    };
+
+    dropdown.innerHTML = items.map(it => it.type === 'view'
+        ? `<button type="button" data-view="${it.value}">${it.label}</button>`
+        : `<button type="button" data-cat="${it.value}">${it.label}</button>`
+    ).join('');
+
+    trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = dropdown.classList.toggle('open');
+        trigger.setAttribute('aria-expanded', String(open));
+    });
+
+    dropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.view === 'training') {
+            switchView('training');
+        } else if (btn.dataset.cat) {
+            currentCategory = btn.dataset.cat;
+            switchView('news');
+            filterBtns.forEach(b => b.classList.toggle('active', b.dataset.category === currentCategory));
+            applyFilters();
+        }
+        dropdown.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+        syncLabel();
+    });
+
+    document.addEventListener('click', () => {
+        dropdown.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+    });
+
+    window.__syncMobileCatLabel = syncLabel;
+    syncLabel();
 }
 
 window.CyberNW = {

@@ -690,3 +690,19 @@
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.11);
 }
+
+@media (max-width: 780px) {
+  .tr-panel,
+  .tr-toolbar,
+  .tr-quiz-grid,
+  .tr-field,
+  .tr-select,
+  .tr-input,
+  .tr-modules-grid,
+  .tr-module-card {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .tr-select { width: 100%; }
+}
