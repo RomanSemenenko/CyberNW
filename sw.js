@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cybernw-v9';
+const CACHE_NAME = 'cybernw-v10';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,6 @@ const STATIC_ASSETS = [
   './assets/brand/favicon-32.png',
   './assets/brand/logo-mark.png',
   './manifest.json',
-  './assets/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
