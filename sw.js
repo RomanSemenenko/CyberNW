@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cybernw-v6';
+const CACHE_NAME = 'cybernw-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const STATIC_ASSETS = [
   './app.js',
   './training.css',
   './training.js',
+  './data/training/cybersec_goit_b1_b2.json',
   './manifest.json',
   './assets/icon.svg'
 ];
