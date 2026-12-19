@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cybernw-v8';
+const CACHE_NAME = 'cybernw-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,12 @@ const STATIC_ASSETS = [
   './training.js',
   './data/training/cybersec_goit_b1_b2.json',
   './data/training.json',
+  './assets/brand/icon-512.png',
+  './assets/brand/icon-192.png',
+  './assets/brand/apple-touch-icon.png',
+  './assets/brand/favicon-16.png',
+  './assets/brand/favicon-32.png',
+  './assets/brand/logo-mark.png',
   './manifest.json',
   './assets/icon.svg'
 ];
