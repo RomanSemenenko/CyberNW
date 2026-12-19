@@ -1,11 +1,15 @@
 {
   "version": 1,
   "difficulty": "beginner",
-  "doc_hash": "",
-  "total_chunks": 0,
-  "processed_hashes": [],
+  "doc_hash": "4a258cab99c4a84b",
+  "total_chunks": 424,
+  "processed_hashes": [
+    "f8f5d837eb0f22f1"
+  ],
   "review_cursor": 0,
-  "covered_topics": [],
-  "last_run_date": "",
-  "last_exam_date": ""
+  "covered_topics": [
+    "Три кити безпеки даних: Тріада CIA"
+  ],
+  "last_run_date": "2026-12-19",
+  "last_exam_date": "2026-12-19"
 }
