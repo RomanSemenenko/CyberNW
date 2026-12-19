@@ -46,6 +46,7 @@
       block: "ALL",
       status: "ALL",
       expandedId: null,
+      listOpen: false,
       matrixOpen: false
     },
     aiData: {
@@ -646,214 +647,53 @@
     if (state.exam && state.exam.active) return renderWeeklyExam();
     if (state.quiz.phase === "setup") {
       return `
-        <div class="tr-glass tr-panel">
-          <h3 class="tr-section-title">Налаштування тесту</h3>
-          <p class="tr-subtitle">Варіанти відповідей перемішуються кожного разу, а результати автоматично оновлюють SRS-прогрес.</p>
-          <div class="tr-quiz-grid">
-            <div class="tr-field">
-              <label for="tr-q-block">Блок</label>
-              <select id="tr-q-block" class="tr-select" style="max-width:none" data-role="q-block">
-                <option value="ALL"${state.quiz.block === "ALL" ? " selected" : ""}>Обидва блоки (B1 + B2)</option>
-                <option value="B1"${state.quiz.block === "B1" ? " selected" : ""}>Блок 1 — Оборонна</option>
-                <option value="B2"${state.quiz.block === "B2" ? " selected" : ""}>Блок 2 — Наступальна</option>
-              </select>
-            </div>
-            <div class="tr-field">
-              <label for="tr-q-module">Модуль</label>
-              <select id="tr-q-module" class="tr-select" style="max-width:none" data-role="q-module">
-                ${renderModuleOptions(state.quiz.block, state.quiz.module)}
-              </select>
-            </div>
-            <div class="tr-field">
-              <label for="tr-q-mode">Відбір питань</label>
-              <select id="tr-q-mode" class="tr-select" style="max-width:none" data-role="q-mode">
-                <option value="all"${state.quiz.mode === "all" ? " selected" : ""}>Усі картки</option>
-                <option value="new"${state.quiz.mode === "new" ? " selected" : ""}>Лише нові</option>
-                <option value="wrong"${state.quiz.mode === "wrong" ? " selected" : ""}>Робота над помилками</option>
-              </select>
-            </div>
-            <div class="tr-field">
-              <label for="tr-q-count">Кількість питань</label>
-              <select id="tr-q-count" class="tr-select" style="max-width:none" data-role="q-count">
-                <option value="5"${state.quiz.count === 5 ? " selected" : ""}>5 питань</option>
-                <option value="10"${state.quiz.count === 10 ? " selected" : ""}>10 питань</option>
-                <option value="20"${state.quiz.count === 20 ? " selected" : ""}>20 питань</option>
-                <option value="0"${state.quiz.count === 0 ? " selected" : ""}>Усі доступні</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" class="tr-btn tr-btn-primary" data-action="q-start">Почати тест →</button>
-        </div>
-        ${renderWeeklyExamsList()}
-      `;
-    }
+  <div class="tr-glass tr-toolbar">
+    <input type="search" class="tr-input" data-role="lib-search" placeholder="Пошук по терміну, питанню, відповіді або темі..." value="${escapeHtml(state.lib.query)}" />
+    <select class="tr-select" data-role="lib-block" aria-label="Блок">
+      <option value="ALL"${state.lib.block === "ALL" ? " selected" : ""}>Усі блоки</option>
+      <option value="B1"${state.lib.block === "B1" ? " selected" : ""}>Блок 1</option>
+      <option value="B2"${state.lib.block === "B2" ? " selected" : ""}>Блок 2</option>
+    </select>
+    <select class="tr-select" data-role="lib-status" aria-label="Статус">
+      <option value="ALL"${state.lib.status === "ALL" ? " selected" : ""}>Усі статуси</option>
+      <option value="new"${state.lib.status === "new" ? " selected" : ""}>Нові</option>
+      <option value="learning"${state.lib.status === "learning" ? " selected" : ""}>У процесі</option>
+      <option value="wrong"${state.lib.status === "wrong" ? " selected" : ""}>Із помилками</option>
+      <option value="mastered"${state.lib.status === "mastered" ? " selected" : ""}>Вивчені</option>
+    </select>
+  </div>
 
-    if (state.quiz.phase === "running") {
-      const item = state.quiz.questions[state.quiz.qIdx];
-      const total = state.quiz.questions.length;
-      const pct = Math.round(((state.quiz.qIdx + 1) / total) * 100);
-      const answered = state.quiz.selected !== null;
-      const isRight = answered && state.quiz.selected === item.correctIdx;
+  <div class="tr-glass tr-panel">
+    <button type="button" class="tr-lib-head" style="padding:0;background:transparent" data-action="lib-toggle-matrix" aria-expanded="${state.lib.matrixOpen ? "true" : "false"}">
+      <h3 class="tr-section-title" style="margin:0">Матриця модулів (${mods.length})</h3>
+      <span class="tr-badge">${state.lib.matrixOpen ? "Згорнути ▲" : "Розгорнути ▼"}</span>
+    </button>
+    ${state.lib.matrixOpen ? `<div class="tr-modules-grid" style="margin-top:14px">${modulesHtml}</div>` : ""}
+  </div>
 
-      const optionsHtml = item.opts.map((opt, idx) => {
-        let cls = "tr-option";
-        if (answered) {
-          if (idx === item.correctIdx) cls += " is-correct";
-          else if (idx === state.quiz.selected) cls += " is-wrong";
-        }
-        return `
-          <button type="button" class="${cls}" data-action="q-answer" data-idx="${idx}"${answered ? " disabled" : ""}>
-            <span class="tr-option-key">${idx + 1}</span>
-            <span>${formatRichText(opt)}</span>
-          </button>
-        `;
-      }).join("");
+  <div class="tr-glass tr-panel">
+    <button type="button" class="tr-lib-head" style="padding:0;background:transparent" data-action="lib-toggle-list" aria-expanded="${(state.lib.listOpen || state.lib.query.trim()) ? "true" : "false"}">
+      <h3 class="tr-section-title" style="margin:0">Теми та картки (${getLibraryMatches().length})</h3>
+      <span class="tr-badge">${(state.lib.listOpen || state.lib.query.trim()) ? "Згорнути ▲" : "Розгорнути ▼"}</span>
+    </button>
+    ${(state.lib.listOpen || state.lib.query.trim()) ? `<div class="tr-lib-list" style="margin-top:14px" data-role="lib-list">${renderLibraryListHtml()}</div>` : `<div class="tr-lib-list" data-role="lib-list"></div>`}
+  </div>
 
-      return `
-        <div class="tr-deck-meta">
-          <span>Питання <strong>${state.quiz.qIdx + 1}</strong> з ${total}</span>
-          <button type="button" class="tr-btn" style="padding:5px 10px;font-size:0.8rem" data-action="q-abort">Завершити</button>
-        </div>
-        <div class="tr-progress-track"><div class="tr-progress-fill" style="width:${pct}%"></div></div>
-        <div class="tr-glass tr-panel">
-          <div class="tr-badges">
-            <span class="tr-badge ${item.card.blockCode === "B1" ? "tr-badge-b1" : "tr-badge-b2"}">${escapeHtml(item.card.blockCode)} · ${escapeHtml(item.card.id)}</span>
-            <span class="tr-badge">${escapeHtml(item.card.term)}</span>
-          </div>
-          <div class="tr-card-topic">${escapeHtml(item.card.module)}</div>
-          <div class="tr-card-question" style="margin-top:14px">${formatRichText(item.card.q)}</div>
-          <div class="tr-options">${optionsHtml}</div>
-          ${answered ? `
-            <div class="tr-explain">
-              <strong>${isRight ? "Правильно ✓" : "Помилка ✗ — запам’ятай розбір:"}</strong>
-              <div>${formatRichText(item.card.a)}</div>
-              ${item.card.note ? `<div class="tr-note-box"><strong>Нотатка:</strong> ${formatRichText(item.card.note)}</div>` : ""}
-              <div>
-                <button type="button" class="tr-btn tr-btn-primary" data-action="q-next">
-                  ${state.quiz.qIdx < total - 1 ? "Наступне питання →" : "Показати підсумок"}
-                </button>
-              </div>
-            </div>
-          ` : `<div class="tr-card-hint"><span>Обери варіант мишкою або натисни клавішу 1–${item.opts.length}</span></div>`}
-        </div>
-      `;
-    }
-
-    const total = state.quiz.results.length;
-    const rightCount = state.quiz.results.filter((r) => r.ok).length;
-    const pct = total ? Math.round((rightCount / total) * 100) : 0;
-    const missedIds = state.quiz.results.filter((r) => !r.ok).map((r) => r.id);
-
-    return `
-      <div class="tr-glass tr-panel">
-        <div class="tr-badge ${pct >= 80 ? "tr-badge-b1" : "tr-badge-b2"}">Тест завершено</div>
-        <div class="tr-score-big">${rightCount} / ${total} (${pct}%)</div>
-        <p class="tr-subtitle" style="margin-bottom:18px">
-          ${missedIds.length === 0 ? "Бездоганно! Усі відповіді правильні." : `Є помилки у ${missedIds.length} картках — можна одразу перепройти їх.`}
-        </p>
-        <div class="tr-actions-group">
-          ${missedIds.length > 0 ? `<button type="button" class="tr-btn tr-btn-primary" data-action="q-retry-wrong">Повторити помилки (${missedIds.length})</button>` : ""}
-          <button type="button" class="tr-btn" data-action="q-setup">Новий тест</button>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderLibraryListHtml() {
-    const matches = getLibraryMatches();
-    if (matches.length === 0) {
-      return `<div class="tr-glass tr-empty">Нічого не знайдено за цим запитом.</div>`;
-    }
-    return matches.map((c) => {
-      const e = getEntry(c.id);
-      const open = state.lib.expandedId === c.id;
-      return `
-        <div class="tr-lib-item">
-          <button type="button" class="tr-lib-head" data-action="lib-toggle" data-id="${escapeHtml(c.id)}">
-            <div>
-              <div style="font-weight:650;font-size:0.95rem">${escapeHtml(c.term)}</div>
-              <div style="color:var(--text-secondary,#a1a1a6);font-size:0.8rem;margin-top:2px">${escapeHtml(c.blockCode)} · ${escapeHtml(c.module)}</div>
-            </div>
-            <div class="tr-badges">
-              ${statusBadgeHtml(e.status)}
-              <span class="tr-badge">${e.correct}✓ / ${e.wrong}✗</span>
-            </div>
-          </button>
-          ${open ? `
-            <div class="tr-lib-body">
-              <div><strong>Питання:</strong> ${formatRichText(c.q)}</div>
-              <div><strong>Відповідь:</strong> ${formatRichText(c.a)}</div>
-              ${c.note ? `<div class="tr-note-box"><strong>Нотатка:</strong> ${formatRichText(c.note)}</div>` : ""}
-              <div>
-                <button type="button" class="tr-btn" data-action="lib-open-card" data-id="${escapeHtml(c.id)}">Відкрити у флеш-картках →</button>
-              </div>
-            </div>
-          ` : ""}
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderLibrary() {
-    const mods = getModules("ALL");
-    const modulesHtml = mods.map((m) => {
-      const done = m.cards.filter((c) => getEntry(c.id).status === "mastered").length;
-      const pct = m.cards.length ? Math.round((done / m.cards.length) * 100) : 0;
-      return `
-        <button type="button" class="tr-module-card" data-action="lib-open-module" data-block="${escapeHtml(m.blockCode)}" data-mod="${escapeHtml(m.key)}">
-          <div class="tr-badges">
-            <span class="tr-badge ${m.blockCode === "B1" ? "tr-badge-b1" : "tr-badge-b2"}">${escapeHtml(m.blockCode)}</span>
-            <span class="tr-badge">${m.cards.length} карт.</span>
-          </div>
-          <div class="tr-module-title">${escapeHtml(m.module)}</div>
-          <div class="tr-progress-track"><div class="tr-progress-fill" style="width:${pct}%"></div></div>
-          <div class="tr-module-stats"><span>Вивчено: ${done}/${m.cards.length}</span><span>${pct}%</span></div>
+  <div class="tr-glass tr-panel">
+    <div class="tr-controls-row" style="margin-bottom:14px">
+      <h3 class="tr-section-title" style="margin:0">Резервна копія та прогрес</h3>
+      <div class="tr-actions-group">
+        <button type="button" class="tr-btn tr-btn-primary" data-action="export-json">Експорт JSON</button>
+        <button type="button" class="tr-btn" data-action="import-json-trigger">Імпорт JSON</button>
+        <input type="file" accept=".json,application/json" class="tr-file-input" data-role="import-input" />
+        <button type="button" class="tr-btn tr-btn-danger" data-action="reset-progress">
+          ${state.resetArmed ? "Точно скинути? (клікни ще раз)" : "Скинути прогрес"}
         </button>
-      `;
-    }).join("");
-
-    return `
-      <div class="tr-glass tr-panel">
-        <div class="tr-controls-row" style="margin-bottom:14px">
-          <h3 class="tr-section-title" style="margin:0">Резервна копія та прогрес</h3>
-          <div class="tr-actions-group">
-            <button type="button" class="tr-btn tr-btn-primary" data-action="export-json">Експорт JSON</button>
-            <button type="button" class="tr-btn" data-action="import-json-trigger">Імпорт JSON</button>
-            <input type="file" accept=".json,application/json" class="tr-file-input" data-role="import-input" />
-            <button type="button" class="tr-btn tr-btn-danger" data-action="reset-progress">
-              ${state.resetArmed ? "Точно скинути? (клікни ще раз)" : "Скинути прогрес"}
-            </button>
-          </div>
-        </div>
-        <p class="tr-subtitle">Прогрес зберігається локально у браузері (<code>localStorage</code>). Щоб перенести його між MacBook та iPhone, використовуй Експорт / Імпорт JSON.</p>
       </div>
-
-      <div class="tr-glass tr-panel">
-        <button type="button" class="tr-lib-head" style="padding:0;background:transparent" data-action="lib-toggle-matrix" aria-expanded="${state.lib.matrixOpen ? "true" : "false"}">
-          <h3 class="tr-section-title" style="margin:0">Матриця модулів (${mods.length})</h3>
-          <span class="tr-badge">${state.lib.matrixOpen ? "Згорнути ▲" : "Розгорнути ▼"}</span>
-        </button>
-        ${state.lib.matrixOpen ? `<div class="tr-modules-grid" style="margin-top:14px">${modulesHtml}</div>` : ""}
-      </div>
-
-      <div class="tr-glass tr-toolbar">
-        <input type="search" class="tr-input" data-role="lib-search" placeholder="Пошук по терміну, питанню, відповіді або темі..." value="${escapeHtml(state.lib.query)}" />
-        <select class="tr-select" data-role="lib-block" aria-label="Блок">
-          <option value="ALL"${state.lib.block === "ALL" ? " selected" : ""}>Усі блоки</option>
-          <option value="B1"${state.lib.block === "B1" ? " selected" : ""}>Блок 1</option>
-          <option value="B2"${state.lib.block === "B2" ? " selected" : ""}>Блок 2</option>
-        </select>
-        <select class="tr-select" data-role="lib-status" aria-label="Статус">
-          <option value="ALL"${state.lib.status === "ALL" ? " selected" : ""}>Усі статуси</option>
-          <option value="new"${state.lib.status === "new" ? " selected" : ""}>Нові</option>
-          <option value="learning"${state.lib.status === "learning" ? " selected" : ""}>У процесі</option>
-          <option value="wrong"${state.lib.status === "wrong" ? " selected" : ""}>Із помилками</option>
-          <option value="mastered"${state.lib.status === "mastered" ? " selected" : ""}>Вивчені</option>
-        </select>
-      </div>
-
-      <div class="tr-lib-list" data-role="lib-list">${renderLibraryListHtml()}</div>
-    `;
+    </div>
+    <p class="tr-subtitle">Прогрес зберігається локально у браузері (<code>localStorage</code>). Щоб перенести його між MacBook та iPhone, використовуй Експорт / Імпорт JSON.</p>
+  </div>
+`;
   }
 
   function renderWeeklyExamsList() {
