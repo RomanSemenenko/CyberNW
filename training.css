@@ -1,0 +1,20 @@
+/* CyberNW Training Module — Phase 1 Placeholder */
+.training-stub {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 40px 28px;
+    text-align: center;
+    max-width: 680px;
+    margin: 24px auto;
+}
+
+.training-stub h2 {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+}
+
+.training-stub p {
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+}

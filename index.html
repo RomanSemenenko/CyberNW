@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>CyberNW</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training.css">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/icon.svg">
     <meta name="theme-color" content="#0b0d12">
     <meta name="apple-mobile-web-app-title" content="CyberNW">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
@@ -19,24 +21,26 @@
                 <div class="nav-brand">CyberNW</div>
 
                 <div class="nav-filters">
-                    <button class="filter-btn active" data-category="all">All</button>
-                    <button class="filter-btn" data-category="threat-intel">Threat Intel</button>
-                    <button class="filter-btn" data-category="soc-vuln">SOC &amp; CVEs</button>
-                    <button class="filter-btn" data-category="red-team">Red Team</button>
-                    <button class="filter-btn" data-category="saved">Saved</button>
+                    <button type="button" class="filter-btn active" data-category="all">All</button>
+                    <button type="button" class="filter-btn" data-category="threat-intel">Threat Intel</button>
+                    <button type="button" class="filter-btn" data-category="soc-vuln">SOC &amp; CVEs</button>
+                    <button type="button" class="filter-btn" data-category="red-team">Red Team</button>
+                    <button type="button" class="filter-btn" data-category="saved">Saved</button>
+                    <span class="nav-divider" aria-hidden="true"></span>
+                    <button type="button" id="trainingTabBtn" class="tab-btn" data-view="training" aria-pressed="false">Training</button>
                 </div>
 
                 <div class="nav-controls">
-                    <div class="time-toggle-group">
-                        <button class="time-pill active" data-time="30">All Feed</button>
-                        <button class="time-pill" data-time="1">Today</button>
+                    <div class="time-toggle-group news-only">
+                        <button type="button" class="time-pill active" data-time="30">All Feed</button>
+                        <button type="button" class="time-pill" data-time="1">Today</button>
                     </div>
 
-                    <div class="search-wrapper">
-                        <input type="text" id="searchInput" placeholder="Search news...">
+                    <div class="search-wrapper news-only">
+                        <input type="text" id="searchInput" placeholder="Search news..." aria-label="Search news">
                     </div>
 
-                    <div class="toggle-wrapper">
+                    <div class="toggle-wrapper news-only">
                         <label class="switch">
                             <input type="checkbox" id="hideReadToggle">
                             <span class="slider round"></span>
@@ -45,12 +49,12 @@
                     </div>
 
                     <div class="quick-tools-wrapper">
-                        <button id="quickToolsBtn" class="btn-glass">Quick Tools ▾</button>
+                        <button type="button" id="quickToolsBtn" class="btn-glass" aria-expanded="false" aria-controls="quickToolsMenu">Quick Tools ▾</button>
                         <div id="quickToolsMenu" class="dropdown-menu">
-                            <a href="https://threatmap.checkpoint.com/" target="_blank" rel="noopener">Check Point Live Threat Map</a>
-                            <a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK®</a>
-                            <a href="https://nvd.nist.gov/" target="_blank" rel="noopener">NIST NVD</a>
-                            <a href="https://docs.metasploit.com/docs/using-metasploit/intermediate/exploit-ranking.html" target="_blank" rel="noopener">Metasploit Exploit Ranking</a>
+                            <a href="https://threatmap.checkpoint.com/" target="_blank" rel="noopener noreferrer">Check Point Live Threat Map</a>
+                            <a href="https://attack.mitre.org/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK®</a>
+                            <a href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">NIST NVD</a>
+                            <a href="https://docs.metasploit.com/docs/using-metasploit/intermediate/exploit-ranking.html" target="_blank" rel="noopener noreferrer">Metasploit Exploit Ranking</a>
                         </div>
                     </div>
                 </div>
@@ -58,25 +62,32 @@
         </nav>
 
         <main class="main-content">
-            <section id="hero-section" class="hero-section">
-                <div id="hero-carousel" class="hero-carousel"></div>
-                <div id="hero-dots" class="hero-dots"></div>
-            </section>
+            <div id="news-view">
+                <section id="hero-section" class="hero-section">
+                    <div id="hero-carousel" class="hero-carousel"></div>
+                    <button type="button" id="heroPrevBtn" class="hero-nav-btn prev" aria-label="Previous slide">‹</button>
+                    <button type="button" id="heroNextBtn" class="hero-nav-btn next" aria-label="Next slide">›</button>
+                    <div id="hero-dots" class="hero-dots"></div>
+                </section>
 
-            <div id="rails-container" class="rails-container"></div>
+                <div id="rails-container" class="rails-container"></div>
+            </div>
+
+            <section id="training-view" class="training-view" hidden aria-label="Training workspace"></section>
         </main>
 
-        <div id="article-modal" class="modal">
+        <div id="article-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
             <div class="modal-overlay"></div>
             <div class="modal-content">
-                <button class="close-btn" id="modalCloseBtn">×</button>
+                <button type="button" class="close-btn" id="modalCloseBtn" aria-label="Close modal">×</button>
                 <div id="modal-body"></div>
             </div>
         </div>
 
-        <div id="toast" class="toast"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </div>
 
+    <script src="training.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
