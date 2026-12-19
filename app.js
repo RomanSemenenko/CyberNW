@@ -959,3 +959,97 @@ window.CyberNW = {
 };
 
 init();
+
+/* CyberNW v26: compact scroll header */
+;(function () {
+  function renameQuickToolsNodes() {
+    const root = document.querySelector('.navbar') || document;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && /quick\s+tools/i.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(/quick\s+tools/gi, 'Tools');
+      }
+    }
+  }
+
+  function closeNavDropdowns() {
+    const catDrop = document.getElementById('mobileCatDropdown');
+    const catTrig = document.getElementById('mobileCatTrigger');
+    if (catDrop && catDrop.classList.contains('open')) {
+      catDrop.classList.remove('open');
+      if (catTrig) catTrig.setAttribute('aria-expanded', 'false');
+    }
+    document.querySelectorAll('.nav-controls .open, .nav-controls .show').forEach((el) => {
+      el.classList.remove('open', 'show');
+    });
+    document.querySelectorAll('.nav-controls [aria-expanded="true"]').forEach((el) => {
+      el.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function initCompactHeader() {
+    renameQuickToolsNodes();
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+
+    const COLLAPSE_Y = 120;
+    const EXPAND_Y = 24;
+    const MIN_SCROLLABLE = 260;
+    const COOLDOWN_MS = 300;
+    let isCompact = false;
+    let lastToggle = 0;
+    let ticking = false;
+
+    function setCompact(next) {
+      if (next === isCompact) return;
+      const now = Date.now();
+      if (now - lastToggle < COOLDOWN_MS) return;
+      isCompact = next;
+      lastToggle = now;
+      if (next) closeNavDropdowns();
+      navbar.classList.toggle('is-scrolled', next);
+      document.body.classList.toggle('nav-compact', next);
+    }
+
+    function evaluate() {
+      ticking = false;
+      const y = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (y <= EXPAND_Y) {
+        setCompact(false);
+      } else if (!isCompact && y > COLLAPSE_Y && scrollable > MIN_SCROLLABLE) {
+        setCompact(true);
+      }
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(evaluate);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('orientationchange', onScroll, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(evaluate, 60));
+
+    const brand = navbar.querySelector('.nav-brand');
+    if (brand) {
+      brand.addEventListener('click', (e) => {
+        if (!document.body.classList.contains('nav-compact')) return;
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    evaluate();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCompactHeader);
+  } else {
+    initCompactHeader();
+  }
+})();

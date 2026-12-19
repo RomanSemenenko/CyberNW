@@ -1269,3 +1269,126 @@ body.view-training .news-only {
         top: 108px !important;
     }
 }
+
+/* CyberNW v26: Single-row Training+Tools on iPhone & scroll-compact header */
+.navbar {
+    transition: padding 0.2s ease, background 0.2s ease;
+}
+.navbar .brand-logo,
+.navbar .brand-logo--hero,
+.navbar .nav-brand img {
+    transition: height 0.22s ease, max-height 0.22s ease;
+}
+
+@media (min-width: 769px) {
+    body.nav-compact .brand-logo,
+    body.nav-compact .brand-logo--hero,
+    body.nav-compact .nav-brand img,
+    .navbar.is-scrolled .brand-logo,
+    .navbar.is-scrolled .brand-logo--hero,
+    .navbar.is-scrolled .nav-brand img {
+        height: 54px !important;
+        max-height: 54px !important;
+    }
+    body.nav-compact .nav-brand,
+    .navbar.is-scrolled .nav-brand {
+        cursor: pointer;
+    }
+    body.nav-compact .rail-title {
+        top: 76px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    /* У Training: All, Training і Tools в один рядок по центру під лого */
+    body.view-training .nav-content {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 10px 8px !important;
+        overflow: visible !important;
+    }
+    body.view-training .nav-brand {
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        order: 1 !important;
+        display: flex !important;
+        justify-content: center !important;
+        margin: 0 !important;
+    }
+    body.view-training .nav-filters {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        order: 2 !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        overflow: visible !important;
+    }
+    body.view-training .nav-controls {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        order: 3 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        justify-content: flex-start !important;
+        overflow: visible !important;
+    }
+    body.view-training .mobile-cat-trigger,
+    body.view-training .mobile-training-btn {
+        padding: 8px 13px !important;
+        font-size: 0.9rem !important;
+    }
+    body.view-training .search-wrapper,
+    body.view-training .toggle-wrapper,
+    body.view-training .mobile-today-wrap,
+    body.view-training .time-toggle-group {
+        display: none !important;
+    }
+    body.view-training .nav-controls [class*="dropdown"],
+    body.view-training .nav-controls [class*="menu"],
+    body.view-training .nav-controls [role="menu"] {
+        right: 0 !important;
+        left: auto !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+
+    /* При прокрутці вниз на iPhone лишається тільки компактне лого */
+    body.nav-compact .navbar,
+    .navbar.is-scrolled {
+        padding-top: max(6px, env(safe-area-inset-top)) !important;
+        padding-bottom: 6px !important;
+    }
+    body.nav-compact .nav-content,
+    .navbar.is-scrolled .nav-content {
+        gap: 0 !important;
+    }
+    body.nav-compact .nav-brand,
+    .navbar.is-scrolled .nav-brand {
+        cursor: pointer;
+    }
+    body.nav-compact .brand-logo,
+    body.nav-compact .brand-logo--hero,
+    body.nav-compact .nav-brand img,
+    .navbar.is-scrolled .brand-logo,
+    .navbar.is-scrolled .brand-logo--hero,
+    .navbar.is-scrolled .nav-brand img {
+        height: 46px !important;
+        max-height: 46px !important;
+    }
+    body.nav-compact .nav-filters,
+    body.nav-compact .nav-controls,
+    .navbar.is-scrolled .nav-filters,
+    .navbar.is-scrolled .nav-controls {
+        display: none !important;
+    }
+    body.nav-compact .rail-title {
+        top: calc(max(6px, env(safe-area-inset-top)) + 58px) !important;
+    }
+}
