@@ -275,23 +275,6 @@ async function init() {
     hideReadToggle.checked = hideRead;
 
     setupEventListeners();
-    const controlsEl = document.querySelector('.nav-controls');
-    if (controlsEl && !document.getElementById('mobileTodayWrap')) {
-        const wrap = document.createElement('label');
-        wrap.id = 'mobileTodayWrap';
-        wrap.className = 'toggle-wrapper news-only mobile-today-wrap';
-        wrap.innerHTML = '<span class="switch"><input type="checkbox" id="mobileTodayToggle"><span class="slider round"></span></span><span class="toggle-label">Today</span>';
-        const timeGroup = controlsEl.querySelector('.time-toggle-group');
-        if (timeGroup) timeGroup.insertAdjacentElement('afterend', wrap);
-        mobileTodayToggle = document.getElementById('mobileTodayToggle');
-        if (mobileTodayToggle) {
-            mobileTodayToggle.addEventListener('change', (e) => {
-                currentTimeFilter = e.target.checked ? '1' : '30';
-                timePills.forEach(p => p.classList.toggle('active', p.dataset.time === currentTimeFilter));
-                applyFilters();
-            });
-        }
-    }
     setupMobileCategoryMenu();
 
     setupHeroGestures();
@@ -889,7 +872,6 @@ function setupMobileCategoryMenu() {
         { type: 'cat', value: 'soc-vuln', label: 'SOC & CVEs' },
         { type: 'cat', value: 'red-team', label: 'Red Team' },
         { type: 'cat', value: 'saved', label: 'Saved' },
-        { type: 'view', value: 'training', label: 'Training' }
     ];
 
     const syncLabel = () => {
@@ -936,8 +918,20 @@ function setupMobileCategoryMenu() {
         trigger.setAttribute('aria-expanded', 'false');
     });
 
-    window.__syncMobileCatLabel = syncLabel;
-    syncLabel();
+    const mTrain = document.getElementById('mobileTrainingBtn');
+if (mTrain) {
+    mTrain.addEventListener('click', () => {
+        switchView('training');
+        syncLabel();
+    });
+}
+const origSync = syncLabel;
+const wrappedSync = () => {
+    origSync();
+    if (mTrain) mTrain.classList.toggle('active', currentView === 'training');
+};
+window.__syncMobileCatLabel = wrappedSync;
+wrappedSync();
 }
 
 window.CyberNW = {

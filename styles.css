@@ -963,47 +963,59 @@ body.view-training .news-only {
     }
 }
 
-/* CyberNW v20: Liquid Glass Rails, Mobile Ergonomics & Training Polish */
-.nav-content {
-    justify-content: center;
-    gap: 18px;
+/* CyberNW v21: Single-row desktop nav, no All Feed/Today, 2x mobile logo & collapsible module matrix */
+.time-toggle-group,
+.mobile-today-wrap,
+#mobileTodayWrap {
+    display: none !important;
 }
-.nav-filters { order: 1; position: relative; }
+
+.nav-content {
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 12px;
+}
+.nav-filters {
+    order: 1 !important;
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+}
 .nav-brand {
-    order: 2;
+    order: 2 !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    margin: 0 6px;
+    margin: 0 4px;
 }
-.nav-controls { order: 3; }
-
+.nav-controls {
+    order: 3 !important;
+    flex-wrap: nowrap !important;
+    gap: 10px;
+    flex: 0 1 auto;
+}
+.search-wrapper input,
+.search-wrapper input:focus {
+    width: 150px;
+}
 .brand-logo,
 .brand-logo--hero,
 .nav-brand img {
     width: auto;
-    height: 132px;
-    max-width: 280px;
-    max-height: 132px;
-    border-radius: 18px;
+    height: 76px;
+    max-width: 220px;
+    max-height: 76px;
+    border-radius: 16px;
     object-fit: contain;
     display: block;
-}
-@media (max-width: 1100px) {
-    .brand-logo,
-    .brand-logo--hero,
-    .nav-brand img {
-        height: 84px;
-        max-width: 200px;
-        max-height: 84px;
-    }
 }
 
 /* Liquid Glass sticky section titles (iPhone & Desktop) */
 .rail-title {
     position: sticky;
-    top: 76px;
+    top: 96px;
     z-index: 25;
     display: inline-flex;
     align-items: center;
@@ -1018,47 +1030,51 @@ body.view-training .news-only {
 }
 
 .mobile-cat-trigger,
-.mobile-cat-dropdown {
-    display: none;
-}
-
+.mobile-cat-dropdown,
+.mobile-training-btn,
 .modal-actions--mobile-icons {
     display: none;
 }
 
 @media (max-width: 768px) {
     .nav-content {
-        flex-direction: column;
-        align-items: stretch;
+        flex-direction: column !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
         gap: 10px;
     }
     .nav-brand {
-        order: 1;
+        order: 1 !important;
         align-self: center;
         margin: 0;
     }
     .brand-logo,
     .brand-logo--hero,
     .nav-brand img {
-        height: 68px;
-        max-width: 180px;
+        height: 136px !important;
+        max-width: 280px !important;
+        max-height: 136px !important;
     }
     .nav-filters {
-        order: 2;
+        order: 2 !important;
         width: 100%;
         overflow: visible;
+        display: flex;
+        align-items: center;
         justify-content: center;
+        gap: 10px;
     }
     .nav-filters .filter-btn,
     .nav-filters .nav-divider,
     .nav-filters .tab-btn {
-        display: none;
+        display: none !important;
     }
-    .mobile-cat-trigger {
+    .mobile-cat-trigger,
+    .mobile-training-btn {
         display: inline-flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        justify-content: center;
+        gap: 6px;
         padding: 8px 16px;
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.08);
@@ -1067,6 +1083,12 @@ body.view-training .news-only {
         font-size: 0.92rem;
         font-weight: 600;
         cursor: pointer;
+        white-space: nowrap;
+    }
+    .mobile-training-btn.active {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: #fff;
     }
     .mobile-cat-dropdown.open {
         display: flex;
@@ -1100,7 +1122,8 @@ body.view-training .news-only {
         color: #8cc5ff;
     }
     .nav-controls {
-        order: 3;
+        order: 3 !important;
+        flex-wrap: wrap !important;
         justify-content: space-between;
         gap: 8px;
     }
@@ -1108,18 +1131,13 @@ body.view-training .news-only {
     .search-wrapper input,
     .search-wrapper input:focus { width: 100%; }
 
-    /* Modal: Read Original full + Save/Gemini icons + hide Local Gemma on mobile */
-    .modal-actions:not(.modal-actions--mobile-icons) {
-        display: none;
-    }
+    .modal-actions:not(.modal-actions--mobile-icons) { display: none !important; }
     .modal-actions--mobile-icons {
         display: flex;
         align-items: center;
         gap: 10px;
     }
-    .modal-actions--mobile-icons .btn-read-full {
-        flex: 1 1 auto;
-    }
+    .modal-actions--mobile-icons .btn-read-full { flex: 1 1 auto; }
     .modal-actions--mobile-icons .btn-icon-action {
         width: 46px;
         height: 46px;
@@ -1131,12 +1149,7 @@ body.view-training .news-only {
     }
     #btn-gemma { display: none !important; }
 
-    /* Training mobile cleanup */
     body.view-training .tr-subtitle,
-    body.view-training .tr-kpi-grid {
-        display: none;
-    }
-    body.view-training.tr-show-db-stats .tr-kpi-grid {
-        display: grid;
-    }
+    body.view-training .tr-kpi-grid { display: none; }
+    body.view-training.tr-show-db-stats .tr-kpi-grid { display: grid; }
 }

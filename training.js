@@ -45,7 +45,8 @@
       query: "",
       block: "ALL",
       status: "ALL",
-      expandedId: null
+      expandedId: null,
+      matrixOpen: false
     },
     aiData: {
       daily_topics: [],
@@ -1209,6 +1210,11 @@
       return;
     }
 
+    if (action === "lib-toggle-matrix") {
+      state.lib.matrixOpen = !state.lib.matrixOpen;
+      render();
+      return;
+    }
     if (action === "lib-toggle") {
       const id = target.dataset.id;
       state.lib.expandedId = state.lib.expandedId === id ? null : id;
