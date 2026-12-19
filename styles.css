@@ -965,50 +965,40 @@ body.view-training .news-only {
 
 /* CyberNW brand logo centered between Training and All Feed */
 .nav-content {
-    justify-content: center;
-    gap: 18px;
-    flex-wrap: wrap;
+justify-content: center;
+gap: 18px;
 }
 .nav-filters {
-    order: 1;
+order: 1;
 }
 .nav-brand {
-    order: 2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    margin: 0 6px;
+order: 2;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex: 0 0 auto;
+margin: 0 6px;
 }
 .nav-controls {
-    order: 3;
+order: 3;
 }
 .brand-logo,
 .brand-logo--hero,
 .nav-brand img {
-    width: auto;
-    height: 264px;
-    max-width: 460px;
-    max-height: 264px;
-    border-radius: 24px;
-    object-fit: contain;
-    display: block;
-}
-@media (max-width: 1480px) {
-    .brand-logo,
-    .brand-logo--hero,
-    .nav-brand img {
-        height: 168px;
-        max-width: 340px;
-        max-height: 168px;
-    }
+width: auto;
+height: 132px;
+max-width: 280px;
+max-height: 132px;
+border-radius: 18px;
+object-fit: contain;
+display: block;
 }
 @media (max-width: 1100px) {
-    .brand-logo,
-    .brand-logo--hero,
-    .nav-brand img {
-        height: 112px;
-        max-width: 240px;
-        max-height: 112px;
-    }
+.brand-logo,
+.brand-logo--hero,
+.nav-brand img {
+    height: 84px;
+    max-width: 200px;
+    max-height: 84px;
+}
 }
