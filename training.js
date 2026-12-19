@@ -2,6 +2,7 @@
 
 (() => {
   const DATA_URL = "./data/training/cybersec_goit_b1_b2.json";
+  const TRAINING_DATA_URL = "./data/training.json";
   const STORAGE_KEY = "cybernw_training_progress_v1";
 
   const state = {
@@ -46,9 +47,24 @@
       status: "ALL",
       expandedId: null
     },
+    aiData: {
+      daily_topics: [],
+      flashcards: [],
+      exams: []
+    },
     daily: {
       offset: 0,
-      revealed: false
+      revealed: false,
+      topicIdx: 0,
+      revealedFc: {}
+    },
+    exam: {
+      active: null,
+      qIdx: 0,
+      selected: [],
+      checked: false,
+      results: [],
+      done: false
     }
   };
 
@@ -618,6 +634,7 @@
   }
 
   function renderQuiz() {
+    if (state.exam && state.exam.active) return renderWeeklyExam();
     if (state.quiz.phase === "setup") {
       return `
         <div class="tr-glass tr-panel">
@@ -658,6 +675,7 @@
           </div>
           <button type="button" class="tr-btn tr-btn-primary" data-action="q-start">Почати тест →</button>
         </div>
+        ${renderWeeklyExamsList()}
       `;
     }
 
@@ -826,14 +844,199 @@
     `;
   }
 
+  function renderWeeklyExamsList() {
+    const exams = state.aiData.exams || [];
+    if (exams.length === 0) {
+      return `
+        <div class="tr-glass tr-panel">
+          <div class="tr-badges" style="margin-bottom:8px">
+            <span class="tr-badge tr-badge-ai">AI · Тижневі тести</span>
+          </div>
+          <h3 class="tr-section-title" style="margin-bottom:6px">Тижневий тест (мульти-вибір)</h3>
+          <p class="tr-subtitle">Перший тест з’явиться тут автоматично щонеділі після запуску GitHub Actions (або одразу при ручному запуску з галочкою <code>force_exam</code>).</p>
+        </div>
+      `;
+    }
+    const items = exams.map((ex) => `
+      <div class="tr-exam-item">
+        <div>
+          <div style="font-weight:650;font-size:0.95rem">${escapeHtml(ex.title || ex.date)}</div>
+          <div style="font-size:0.8rem;color:var(--text-secondary,#a1a1a6);margin-top:2px">${escapeHtml(ex.date || "")} · ${(ex.questions || []).length} питань</div>
+        </div>
+        <button type="button" class="tr-btn tr-btn-primary" data-action="exam-start" data-id="${escapeHtml(ex.id)}">Пройти →</button>
+      </div>
+    `).join("");
+    return `
+      <div class="tr-glass tr-panel">
+        <div class="tr-badges" style="margin-bottom:8px">
+          <span class="tr-badge tr-badge-ai">AI · Тижневі тести</span>
+        </div>
+        <h3 class="tr-section-title">Доступні тижневі тести (${exams.length})</h3>
+        <div class="tr-exam-list">${items}</div>
+      </div>
+    `;
+  }
+
+  function renderWeeklyExam() {
+    const exam = state.exam.active;
+    const questions = exam.questions || [];
+    if (state.exam.done) {
+      const right = state.exam.results.filter((r) => r.ok).length;
+      const pct = questions.length ? Math.round((right / questions.length) * 100) : 0;
+      return `
+        <div class="tr-glass tr-panel">
+          <div class="tr-badge tr-badge-ai">Тижневий тест завершено</div>
+          <div class="tr-score-big">${right} / ${questions.length} (${pct}%)</div>
+          <p class="tr-subtitle" style="margin-bottom:18px">${escapeHtml(exam.title || "")}</p>
+          <div class="tr-actions-group">
+            <button type="button" class="tr-btn tr-btn-primary" data-action="exam-start" data-id="${escapeHtml(exam.id)}">Пройти ще раз</button>
+            <button type="button" class="tr-btn" data-action="exam-close">← До списку тестів</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const qItem = questions[state.exam.qIdx];
+    const correct = Array.isArray(qItem.correct_indices) ? qItem.correct_indices : [];
+    const isMulti = correct.length > 1;
+    const pct = Math.round(((state.exam.qIdx + 1) / questions.length) * 100);
+    const checked = state.exam.checked;
+
+    const optsHtml = (qItem.opts || []).map((opt, idx) => {
+      let cls = "tr-option";
+      const isPicked = state.exam.selected.includes(idx);
+      const isRightOpt = correct.includes(idx);
+      if (checked) {
+        if (isRightOpt && isPicked) cls += " is-correct";
+        else if (!isRightOpt && isPicked) cls += " is-wrong";
+        else if (isRightOpt && !isPicked) cls += " is-missed";
+      } else if (isPicked) {
+        cls += " is-selected";
+      }
+      const marker = isPicked ? "✓" : String(idx + 1);
+      return `
+        <button type="button" class="${cls}" data-action="exam-toggle-opt" data-idx="${idx}"${checked ? " disabled" : ""}>
+          <span class="tr-option-key">${marker}</span>
+          <span>${formatRichText(opt)}</span>
+        </button>
+      `;
+    }).join("");
+
+    const lastRes = checked ? state.exam.results[state.exam.results.length - 1] : null;
+    return `
+      <div class="tr-deck-meta">
+        <span>${escapeHtml(exam.title || "Тижневий тест")} · <strong>${state.exam.qIdx + 1}</strong> / ${questions.length}</span>
+        <button type="button" class="tr-btn" style="padding:5px 10px;font-size:0.8rem" data-action="exam-close">Закрити</button>
+      </div>
+      <div class="tr-progress-track"><div class="tr-progress-fill" style="width:${pct}%"></div></div>
+      <div class="tr-glass tr-panel">
+        <div class="tr-badges">
+          <span class="tr-badge tr-badge-ai">${isMulti ? "Кілька правильних відповідей" : "Одна правильна відповідь"}</span>
+        </div>
+        <div class="tr-card-question" style="margin-top:14px">${formatRichText(qItem.q)}</div>
+        <div class="tr-options">${optsHtml}</div>
+        ${checked ? `
+          <div class="tr-explain">
+            <strong>${lastRes && lastRes.ok ? "Точно! ✓" : "Є неточність ✗ — перевір зелені варіанти:"}</strong>
+            <div>${formatRichText(qItem.explanation || "")}</div>
+            <div>
+              <button type="button" class="tr-btn tr-btn-primary" data-action="exam-next">
+                ${state.exam.qIdx < questions.length - 1 ? "Наступне питання →" : "Показати підсумок"}
+              </button>
+            </div>
+          </div>
+        ` : `
+          <div class="tr-actions-group">
+            <button type="button" class="tr-btn tr-btn-primary" data-action="exam-check"${state.exam.selected.length === 0 ? " disabled" : ""}>Перевірити відповідь</button>
+            <span class="tr-subtitle" style="font-size:0.84rem">${isMulti ? "Можна обрати кілька варіантів." : "Обери 1 варіант."}</span>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
   function renderDaily() {
+    const topics = state.aiData.daily_topics || [];
+    let aiSectionHtml = "";
+    if (topics.length === 0) {
+      aiSectionHtml = `
+        <div class="tr-glass tr-panel">
+          <div class="tr-badges" style="margin-bottom:10px">
+            <span class="tr-badge tr-badge-ai">AI · Щоденні розбори</span>
+          </div>
+          <h3 class="tr-section-title">Очікує перший запуск GitHub Actions</h3>
+          <p class="tr-subtitle">Файл <code>data/training.json</code> уже підключений. Після злиття гілки в <code>main</code>, додавання секретів і запуску <code>Update Training Data</code> тут щодня з’являтимуться нові розбори та 3 картки з твого конспекту.</p>
+        </div>
+      `;
+    } else {
+      if (state.daily.topicIdx >= topics.length) state.daily.topicIdx = topics.length - 1;
+      if (state.daily.topicIdx < 0) state.daily.topicIdx = 0;
+      const t = topics[state.daily.topicIdx];
+      const relCards = (state.aiData.flashcards || []).filter((c) => c.date === t.date);
+      const keyPts = (t.key_points || []).map((pt) => `<li>${formatRichText(pt)}</li>`).join("");
+
+      const relCardsHtml = relCards.length > 0 ? `
+        <div style="margin-top:16px">
+          <div class="tr-kpi-label" style="margin-bottom:8px">Картки до цього розбору (${relCards.length})</div>
+          <div class="tr-lib-list">
+            ${relCards.map((c) => {
+              const open = Boolean(state.daily.revealedFc[c.id]);
+              return `
+                <div class="tr-lib-item">
+                  <button type="button" class="tr-lib-head" data-action="daily-fc-toggle" data-id="${escapeHtml(c.id)}">
+                    <div>
+                      <div style="font-weight:650;font-size:0.93rem">${escapeHtml(c.term)}</div>
+                      <div style="color:var(--text-secondary,#a1a1a6);font-size:0.84rem;margin-top:2px">${formatRichText(c.q)}</div>
+                    </div>
+                    <span class="tr-badge tr-badge-ai">${open ? "Сховати" : "Відповідь"}</span>
+                  </button>
+                  ${open ? `
+                    <div class="tr-lib-body">
+                      <div>${formatRichText(c.a)}</div>
+                      ${c.note ? `<div class="tr-note-box"><strong>Нотатка:</strong> ${formatRichText(c.note)}</div>` : ""}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      aiSectionHtml = `
+        <div class="tr-glass tr-panel">
+          <div class="tr-controls-row" style="margin-bottom:12px">
+            <div class="tr-badges">
+              <span class="tr-badge tr-badge-ai">AI-розбір · ${escapeHtml(t.date || "")}</span>
+              ${t.source_chunk ? `<span class="tr-badge">Фрагмент ${escapeHtml(t.source_chunk)}</span>` : ""}
+            </div>
+            ${topics.length > 1 ? `
+              <div class="tr-actions-group">
+                <button type="button" class="tr-btn" style="padding:6px 10px;font-size:0.82rem" data-action="daily-topic-prev"${state.daily.topicIdx >= topics.length - 1 ? " disabled" : ""}>← Старіша</button>
+                <span class="tr-subtitle" style="font-size:0.82rem">${state.daily.topicIdx + 1}/${topics.length}</span>
+                <button type="button" class="tr-btn" style="padding:6px 10px;font-size:0.82rem" data-action="daily-topic-next"${state.daily.topicIdx <= 0 ? " disabled" : ""}>Новіша →</button>
+              </div>
+            ` : ""}
+          </div>
+          <h3 class="tr-title" style="font-size:1.38rem;margin-bottom:8px">${escapeHtml(t.title)}</h3>
+          <p style="margin:0 0 14px;line-height:1.62;color:rgba(255,255,255,0.93)">${formatRichText(t.summary)}</p>
+          ${keyPts ? `<ul class="tr-daily-list">${keyPts}</ul>` : ""}
+          ${t.analogy ? `<div class="tr-daily-box"><strong>Аналогія:</strong> ${formatRichText(t.analogy)}</div>` : ""}
+          ${t.example ? `<div class="tr-daily-box"><strong>Приклад:</strong> ${formatRichText(t.example)}</div>` : ""}
+          ${t.practice_tip ? `<div class="tr-note-box" style="margin-top:10px"><strong>Практика на 5 хв:</strong> ${formatRichText(t.practice_tip)}</div>` : ""}
+          ${relCardsHtml}
+        </div>
+      `;
+    }
+
     const seed = Number(todayStr().replace(/-/g, ""));
     const idx = ((seed + state.daily.offset) % state.cards.length + state.cards.length) % state.cards.length;
     const card = state.cards[idx];
     return `
+      ${aiSectionHtml}
       <div class="tr-glass tr-panel">
         <div class="tr-badges" style="margin-bottom:10px">
-          <span class="tr-badge tr-badge-b1">Картка дня · ${escapeHtml(todayStr())}</span>
+          <span class="tr-badge tr-badge-b1">Картка дня GoIT · ${escapeHtml(todayStr())}</span>
           <span class="tr-badge">${escapeHtml(card.blockCode)} · ${escapeHtml(card.id)}</span>
         </div>
         <div class="tr-card-term">${escapeHtml(card.term)}</div>
@@ -851,11 +1054,6 @@
           <button type="button" class="tr-btn" data-action="daily-next">Інша картка ↻</button>
           <button type="button" class="tr-btn" data-action="lib-open-card" data-id="${escapeHtml(card.id)}">Тренувати в колоді →</button>
         </div>
-      </div>
-
-      <div class="tr-glass tr-panel">
-        <h3 class="tr-section-title">Щоденні AI-розбори (очікує Фазу 3)</h3>
-        <p class="tr-subtitle">Сюди автоматично підключаться щоденні пояснення з <code>data/training.json</code> після налаштування <code>update-training.yml</code> та секретів GitHub Actions.</p>
       </div>
     `;
   }
@@ -1070,6 +1268,84 @@
       state.daily.offset += 1;
       state.daily.revealed = false;
       render();
+      return;
+    }
+    if (action === "daily-topic-prev") {
+      state.daily.topicIdx += 1;
+      state.daily.revealedFc = {};
+      render();
+      return;
+    }
+    if (action === "daily-topic-next") {
+      state.daily.topicIdx = Math.max(0, state.daily.topicIdx - 1);
+      state.daily.revealedFc = {};
+      render();
+      return;
+    }
+    if (action === "daily-fc-toggle") {
+      const id = target.dataset.id;
+      state.daily.revealedFc[id] = !state.daily.revealedFc[id];
+      render();
+      return;
+    }
+    if (action === "exam-start") {
+      const id = target.dataset.id;
+      const found = (state.aiData.exams || []).find((ex) => ex.id === id);
+      if (!found || !Array.isArray(found.questions) || found.questions.length === 0) return;
+      state.exam = {
+        active: found,
+        qIdx: 0,
+        selected: [],
+        checked: false,
+        results: [],
+        done: false
+      };
+      render();
+      return;
+    }
+    if (action === "exam-toggle-opt") {
+      if (!state.exam.active || state.exam.checked) return;
+      const idx = Number(target.dataset.idx);
+      const qItem = state.exam.active.questions[state.exam.qIdx];
+      const isMulti = Array.isArray(qItem.correct_indices) && qItem.correct_indices.length > 1;
+      if (isMulti) {
+        if (state.exam.selected.includes(idx)) {
+          state.exam.selected = state.exam.selected.filter((x) => x !== idx);
+        } else {
+          state.exam.selected = state.exam.selected.concat([idx]);
+        }
+      } else {
+        state.exam.selected = [idx];
+      }
+      render();
+      return;
+    }
+    if (action === "exam-check") {
+      if (!state.exam.active || state.exam.checked || state.exam.selected.length === 0) return;
+      const qItem = state.exam.active.questions[state.exam.qIdx];
+      const correct = (qItem.correct_indices || []).slice().sort((a, b) => a - b);
+      const picked = state.exam.selected.slice().sort((a, b) => a - b);
+      const ok = correct.length === picked.length && correct.every((v, i) => v === picked[i]);
+      state.exam.checked = true;
+      state.exam.results.push({ ok });
+      render();
+      return;
+    }
+    if (action === "exam-next") {
+      if (!state.exam.active) return;
+      if (state.exam.qIdx < state.exam.active.questions.length - 1) {
+        state.exam.qIdx += 1;
+        state.exam.selected = [];
+        state.exam.checked = false;
+      } else {
+        state.exam.done = true;
+      }
+      render();
+      return;
+    }
+    if (action === "exam-close") {
+      state.exam.active = null;
+      render();
     }
   }
 
@@ -1202,6 +1478,21 @@
       }
       state.meta = json.meta || {};
       state.cards = json.cards;
+      try {
+        const aiRes = await fetch(TRAINING_DATA_URL, { cache: "no-cache" });
+        if (aiRes.ok) {
+          const aiJson = await aiRes.json();
+          if (aiJson && typeof aiJson === "object") {
+            state.aiData = {
+              daily_topics: Array.isArray(aiJson.daily_topics) ? aiJson.daily_topics.slice().reverse() : [],
+              flashcards: Array.isArray(aiJson.flashcards) ? aiJson.flashcards : [],
+              exams: Array.isArray(aiJson.exams) ? aiJson.exams.slice().reverse() : []
+            };
+          }
+        }
+      } catch {
+        // Optional AI data file; ignore if missing or invalid
+      }
       state.loaded = true;
     } catch (err) {
       state.error = err && err.message ? err.message : String(err);

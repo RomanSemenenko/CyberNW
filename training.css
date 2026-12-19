@@ -638,3 +638,55 @@
     font-size: 0.84rem;
   }
 }
+
+/* Phase 3 — AI Daily Explainers & Multi-select Weekly Exams */
+.tr-badge-ai {
+  background: rgba(191, 90, 242, 0.2);
+  color: #e0a3ff;
+}
+
+.tr-daily-list {
+  margin: 0 0 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.56;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.tr-daily-box {
+  margin-top: 10px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  line-height: 1.56;
+  font-size: 0.92rem;
+}
+
+.tr-option.is-selected {
+  background: rgba(10, 132, 255, 0.22);
+  border-color: #0a84ff;
+}
+
+.tr-option.is-missed {
+  background: rgba(48, 209, 88, 0.1);
+  border: 1px dashed #30d158;
+}
+
+.tr-exam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tr-exam-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}

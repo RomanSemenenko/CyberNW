@@ -1,0 +1,51 @@
+name: Update Training Data
+
+on:
+  schedule:
+    - cron: '0 0 * * *'  # Щодня о 00:00 UTC (02:00 EET / 03:00 EEST)
+  workflow_dispatch:
+    inputs:
+      force_exam:
+        description: 'Також згенерувати тижневий тест (multi-select)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: |
+          pip install -r scraper/requirements-training.txt
+
+      - name: Run training update
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRAINING_DOC_URL: ${{ secrets.TRAINING_DOC_URL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          FORCE_EXAM: ${{ inputs.force_exam && '1' || '0' }}
+        run: |
+          python scraper/update_training.py
+
+      - name: Commit and push changes
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/training.json data/training_state.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update training data [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+            git push
+          fi
