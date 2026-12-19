@@ -967,6 +967,7 @@ body.view-training .news-only {
 .nav-content {
     justify-content: center;
     gap: 18px;
+    flex-wrap: wrap;
 }
 .nav-filters {
     order: 1;
@@ -986,19 +987,28 @@ body.view-training .news-only {
 .brand-logo--hero,
 .nav-brand img {
     width: auto;
-    height: 132px;
-    max-width: 280px;
-    max-height: 132px;
-    border-radius: 18px;
+    height: 264px;
+    max-width: 460px;
+    max-height: 264px;
+    border-radius: 24px;
     object-fit: contain;
     display: block;
+}
+@media (max-width: 1480px) {
+    .brand-logo,
+    .brand-logo--hero,
+    .nav-brand img {
+        height: 168px;
+        max-width: 340px;
+        max-height: 168px;
+    }
 }
 @media (max-width: 1100px) {
     .brand-logo,
     .brand-logo--hero,
     .nav-brand img {
-        height: 84px;
-        max-width: 200px;
-        max-height: 84px;
+        height: 112px;
+        max-width: 240px;
+        max-height: 112px;
     }
 }
