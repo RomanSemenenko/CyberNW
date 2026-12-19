@@ -969,4 +969,4 @@ body.view-training .news-only {
 
 /* CyberNW hero header logo */
 .nav-brand { display: inline-flex; align-items: center; }
-.brand-logo--hero { width: auto; height: 56px; max-width: 240px; border-radius: 14px; object-fit: contain; display: block; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45)); }
+.brand-logo--hero { width: auto; height: 112px; max-width: 360px; border-radius: 16px; object-fit: contain; display: block; }
