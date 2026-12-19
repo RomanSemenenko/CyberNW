@@ -275,6 +275,26 @@ async function init() {
     hideReadToggle.checked = hideRead;
 
     setupEventListeners();
+    
+    const controlsEl = document.querySelector('.nav-controls');
+    if (controlsEl && !document.getElementById('mobileTodayWrap')) {
+        const wrap = document.createElement('label');
+        wrap.id = 'mobileTodayWrap';
+        wrap.className = 'toggle-wrapper mobile-today-wrap';
+        wrap.innerHTML = '<span class="switch"><input type="checkbox" id="mobileTodayToggle"><span class="slider round"></span></span><span class="toggle-label">Today</span>';
+        const hideWrap = controlsEl.querySelector('.toggle-wrapper');
+        if (hideWrap) hideWrap.insertAdjacentElement('afterend', wrap);
+        const tgl = document.getElementById('mobileTodayToggle');
+        if (tgl) {
+            tgl.checked = currentTimeFilter === '1';
+            tgl.addEventListener('change', (e) => {
+                currentTimeFilter = e.target.checked ? '1' : '30';
+                timePills.forEach(p => p.classList.toggle('active', p.dataset.time === currentTimeFilter));
+                applyFilters();
+            });
+        }
+    }
+
     setupMobileCategoryMenu();
 
     setupHeroGestures();
@@ -875,9 +895,7 @@ function setupMobileCategoryMenu() {
     ];
 
     const syncLabel = () => {
-        const activeLabel = currentView === 'training'
-            ? 'Training'
-            : (items.find(i => i.type === 'cat' && i.value === currentCategory)?.label || 'All');
+        const activeLabel = (items.find(i => i.type === 'cat' && i.value === currentCategory)?.label || 'All');
         trigger.textContent = `${activeLabel} ▾`;
         dropdown.querySelectorAll('button').forEach(btn => {
             const isAct = (btn.dataset.view === 'training' && currentView === 'training')

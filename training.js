@@ -828,9 +828,12 @@
         <p class="tr-subtitle">Прогрес зберігається локально у браузері (<code>localStorage</code>). Щоб перенести його між MacBook та iPhone, використовуй Експорт / Імпорт JSON.</p>
       </div>
 
-      <div>
-        <h3 class="tr-section-title">Матриця модулів (${mods.length})</h3>
-        <div class="tr-modules-grid">${modulesHtml}</div>
+      <div class="tr-glass tr-panel">
+        <button type="button" class="tr-lib-head" style="padding:0;background:transparent" data-action="lib-toggle-matrix" aria-expanded="${state.lib.matrixOpen ? "true" : "false"}">
+          <h3 class="tr-section-title" style="margin:0">Матриця модулів (${mods.length})</h3>
+          <span class="tr-badge">${state.lib.matrixOpen ? "Згорнути ▲" : "Розгорнути ▼"}</span>
+        </button>
+        ${state.lib.matrixOpen ? `<div class="tr-modules-grid" style="margin-top:14px">${modulesHtml}</div>` : ""}
       </div>
 
       <div class="tr-glass tr-toolbar">

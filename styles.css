@@ -963,10 +963,8 @@ body.view-training .news-only {
     }
 }
 
-/* CyberNW v21: Single-row desktop nav, no All Feed/Today, 2x mobile logo & collapsible module matrix */
-.time-toggle-group,
-.mobile-today-wrap,
-#mobileTodayWrap {
+/* CyberNW v22: Today switch like Hide Read, stable All dropdown & collapsible matrix */
+.time-toggle-group {
     display: none !important;
 }
 
@@ -1012,7 +1010,6 @@ body.view-training .news-only {
     display: block;
 }
 
-/* Liquid Glass sticky section titles (iPhone & Desktop) */
 .rail-title {
     position: sticky;
     top: 96px;
@@ -1032,6 +1029,7 @@ body.view-training .news-only {
 .mobile-cat-trigger,
 .mobile-cat-dropdown,
 .mobile-training-btn,
+.mobile-today-wrap,
 .modal-actions--mobile-icons {
     display: none;
 }
@@ -1125,11 +1123,21 @@ body.view-training .news-only {
         order: 3 !important;
         flex-wrap: wrap !important;
         justify-content: space-between;
-        gap: 8px;
+        align-items: center;
+        gap: 10px;
     }
     .search-wrapper { flex: 1 1 100%; }
     .search-wrapper input,
     .search-wrapper input:focus { width: 100%; }
+    .mobile-today-wrap {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 8px;
+    }
+    body.view-training .mobile-today-wrap,
+    body.view-training .toggle-wrapper.news-only {
+        display: none !important;
+    }
 
     .modal-actions:not(.modal-actions--mobile-icons) { display: none !important; }
     .modal-actions--mobile-icons {
