@@ -1392,3 +1392,74 @@ body.view-training .news-only {
         top: calc(max(6px, env(safe-area-inset-top)) + 58px) !important;
     }
 }
+
+/* CyberNW v27: Unified icon actions row in modal (desktop + mobile) */
+.modal-actions:not(.modal-actions--mobile-icons) {
+    display: none !important;
+}
+.modal-actions.modal-actions--mobile-icons {
+    display: flex !important;
+    grid-template-columns: none !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+}
+.modal-actions.modal-actions--mobile-icons .btn-read-full {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 46px !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.modal-actions.modal-actions--mobile-icons .btn-icon-action {
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+}
+.modal-actions.modal-actions--mobile-icons .btn-icon-action:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+}
+.modal-actions.modal-actions--mobile-icons .btn-icon-action:active:not(:disabled) {
+    transform: scale(0.95);
+}
+#btn-save-m.is-saved {
+    color: var(--accent-color, #0a84ff) !important;
+    background: rgba(10, 132, 255, 0.16) !important;
+    border-color: rgba(10, 132, 255, 0.45) !important;
+}
+#btn-gemini-m:hover:not(:disabled) {
+    color: #a8c7fa !important;
+    background: rgba(138, 180, 248, 0.16) !important;
+    border-color: rgba(138, 180, 248, 0.4) !important;
+}
+#btn-gemma-m.is-loading svg {
+    display: none !important;
+}
+#btn-gemma-m.is-loading::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: cnw-spin 0.75s linear infinite;
+}
+@keyframes cnw-spin {
+    to { transform: rotate(360deg); }
+}
+@media (max-width: 768px) {
+    #btn-gemma-m {
+        display: none !important;
+    }
+}
