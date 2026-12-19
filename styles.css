@@ -1161,3 +1161,111 @@ body.view-training .news-only {
     body.view-training .tr-kpi-grid { display: none; }
     body.view-training.tr-show-db-stats .tr-kpi-grid { display: grid; }
 }
+
+/* CyberNW v25: Desktop true-centered larger logo & Today switch (mobile untouched) */
+@media (min-width: 769px) {
+    .navbar {
+        height: auto !important;
+        max-height: none !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+    }
+    .nav-content {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 16px !important;
+        width: 100% !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    .nav-filters {
+        grid-column: 1 !important;
+        justify-self: start !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        min-width: 0 !important;
+    }
+    .nav-filters .filter-btn,
+    .nav-filters .tab-btn {
+        white-space: nowrap !important;
+    }
+    .nav-brand {
+        grid-column: 2 !important;
+        justify-self: center !important;
+        align-self: center !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    .brand-logo,
+    .brand-logo--hero,
+    .nav-brand img {
+        width: auto !important;
+        height: 120px !important;
+        max-height: 120px !important;
+        max-width: 260px !important;
+        object-fit: contain !important;
+        display: block !important;
+    }
+    .nav-controls {
+        grid-column: 3 !important;
+        justify-self: end !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+    }
+    .search-wrapper input {
+        width: 135px !important;
+        transition: width 0.2s ease;
+    }
+    .search-wrapper input:focus {
+        width: 175px !important;
+    }
+    .toggle-wrapper,
+    .mobile-today-wrap {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+    body.view-training .mobile-today-wrap,
+    body.view-training .toggle-wrapper.news-only {
+        display: none !important;
+    }
+    .rail-title {
+        top: 136px !important;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1280px) {
+    .nav-content {
+        gap: 10px !important;
+    }
+    .nav-filters .filter-btn,
+    .nav-filters .tab-btn {
+        padding: 6px 10px !important;
+        font-size: 0.84rem !important;
+    }
+    .brand-logo,
+    .brand-logo--hero,
+    .nav-brand img {
+        height: 92px !important;
+        max-height: 92px !important;
+    }
+    .search-wrapper input {
+        width: 112px !important;
+    }
+    .rail-title {
+        top: 108px !important;
+    }
+}
