@@ -972,17 +972,27 @@ body.view-training .news-only {
 .brand-logo--hero { width: auto; height: 112px; max-width: 360px; border-radius: 16px; object-fit: contain; display: block; }
 
 
+
 /* CyberNW centered 3x header logo */
-header, .topbar, .navbar, .nav-inner { min-height: 140px; overflow: visible; }
-.nav-brand { order: 2; margin: 0 18px; display: inline-flex; align-items: center; flex: 0 0 auto; }
-.nav-brand ~ * { order: 3; }
-header > :first-child:not(.nav-brand),
-.nav-inner > :first-child:not(.nav-brand) { order: 1; margin-right: auto; }
-.brand-logo--hero {
-width: auto;
-height: 132px;
-max-width: 340px;
-border-radius: 18px;
-object-fit: contain;
-display: block;
+header, .topbar, .navbar, .nav-inner, .nav-row {
+min-height: 144px !important;
+overflow: visible !important;
+display: flex !important;
+align-items: center !important;
+}
+.nav-brand {
+order: 2 !important;
+margin: 0 20px !important;
+display: inline-flex !important;
+align-items: center !important;
+flex: 0 0 auto !important;
+}
+.brand-logo, .brand-logo--hero, .nav-brand img {
+width: auto !important;
+height: 132px !important;
+max-width: 340px !important;
+max-height: 132px !important;
+border-radius: 18px !important;
+object-fit: contain !important;
+display: block !important;
 }
