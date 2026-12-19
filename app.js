@@ -1038,14 +1038,6 @@ init();
     window.addEventListener('orientationchange', onScroll, { passive: true });
     window.addEventListener('hashchange', () => setTimeout(evaluate, 60));
 
-    const brand = navbar.querySelector('.nav-brand');
-    if (brand) {
-      brand.addEventListener('click', (e) => {
-        if (!document.body.classList.contains('nav-compact')) return;
-        e.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
 
     evaluate();
   }
@@ -1129,5 +1121,118 @@ init();
     document.addEventListener('DOMContentLoaded', initModalIconSync);
   } else {
     initModalIconSync();
+  }
+})();
+
+/* CyberNW v28: header scroll-to-top & logo home (All) */
+;(function () {
+  function closeOpenNavMenus() {
+    const catDrop = document.getElementById('mobileCatDropdown');
+    const catTrig = document.getElementById('mobileCatTrigger');
+    if (catDrop && catDrop.classList.contains('open')) {
+      catDrop.classList.remove('open');
+      if (catTrig) catTrig.setAttribute('aria-expanded', 'false');
+    }
+    document.querySelectorAll('.nav-controls .open, .nav-controls .show').forEach((el) => {
+      el.classList.remove('open', 'show');
+    });
+    document.querySelectorAll('.nav-controls [aria-expanded="true"]').forEach((el) => {
+      el.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goHomeAll() {
+    closeOpenNavMenus();
+    if (typeof switchView === 'function' && typeof currentCategory !== 'undefined') {
+      currentCategory = 'all';
+      switchView('news');
+      if (typeof filterBtns !== 'undefined' && filterBtns && typeof filterBtns.forEach === 'function') {
+        filterBtns.forEach((b) => b.classList.toggle('active', b.dataset.category === 'all'));
+      }
+      if (typeof applyFilters === 'function') applyFilters();
+      if (typeof window.__syncMobileCatLabel === 'function') window.__syncMobileCatLabel();
+    } else {
+      const allBtn = document.querySelector('.filter-btn[data-category="all"]');
+      if (allBtn) allBtn.click();
+    }
+    scrollToTop();
+  }
+
+  function initHeaderNavActions() {
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+
+    const brand = navbar.querySelector('.nav-brand');
+    const logoEl = brand
+      ? (brand.querySelector('img, .brand-logo, .brand-logo--hero, svg') || brand)
+      : null;
+
+    if (logoEl) {
+      logoEl.setAttribute('title', 'All (Home)');
+      logoEl.setAttribute('aria-label', 'Go to All');
+      if (!logoEl.closest('a, button') && logoEl.tagName !== 'A' && logoEl.tagName !== 'BUTTON') {
+        logoEl.setAttribute('role', 'button');
+        logoEl.setAttribute('tabindex', '0');
+        logoEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goHomeAll();
+          }
+        });
+      }
+    }
+
+    const INTERACTIVE_SEL = [
+      'button',
+      'a',
+      'input',
+      'select',
+      'textarea',
+      'label',
+      'summary',
+      '[role="button"]',
+      '[role="menu"]',
+      '[role="menuitem"]',
+      '.switch',
+      '.toggle-wrapper',
+      '.search-wrapper',
+      '.mobile-cat-dropdown',
+      '[class*="dropdown"]',
+      '[class*="menu"]',
+    ].join(',');
+
+    navbar.addEventListener('click', (e) => {
+      if (logoEl && (e.target === logoEl || logoEl.contains(e.target))) {
+        e.preventDefault();
+        e.stopPropagation();
+        goHomeAll();
+        return;
+      }
+
+      const brandAnchor = e.target.closest('a.nav-brand, .nav-brand a');
+      if (brandAnchor) {
+        e.preventDefault();
+        if (e.detail === 0) {
+          goHomeAll();
+        } else {
+          scrollToTop();
+        }
+        return;
+      }
+
+      if (e.target.closest(INTERACTIVE_SEL)) return;
+
+      scrollToTop();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeaderNavActions);
+  } else {
+    initHeaderNavActions();
   }
 })();

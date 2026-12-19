@@ -1463,3 +1463,33 @@ body.view-training .news-only {
         display: none !important;
     }
 }
+
+/* CyberNW v28: Header scroll-to-top cursor & logo home interaction */
+.navbar.is-scrolled,
+body.nav-compact .navbar {
+    cursor: pointer;
+}
+.navbar .nav-brand img,
+.navbar .brand-logo,
+.navbar .brand-logo--hero {
+    cursor: pointer !important;
+    transition: height 0.22s ease, max-height 0.22s ease, transform 0.14s ease, opacity 0.14s ease;
+}
+.navbar .nav-brand img:hover,
+.navbar .brand-logo:hover,
+.navbar .brand-logo--hero:hover {
+    opacity: 0.92;
+}
+.navbar .nav-brand img:active,
+.navbar .brand-logo:active,
+.navbar .brand-logo--hero:active {
+    transform: scale(0.95);
+}
+@media (max-width: 768px) {
+    body.view-training .nav-brand {
+        cursor: default !important;
+    }
+    body.view-training.nav-compact .nav-brand {
+        cursor: pointer !important;
+    }
+}

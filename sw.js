@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cybernw-v27';
+const CACHE_NAME = 'cybernw-v28';
 const STATIC_ASSETS = [
   './',
   './index.html',
