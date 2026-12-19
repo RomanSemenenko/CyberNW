@@ -971,6 +971,7 @@ body.view-training .news-only {
 .nav-brand { display: inline-flex; align-items: center; }
 .brand-logo--hero { width: auto; height: 112px; max-width: 360px; border-radius: 16px; object-fit: contain; display: block; }
 
+
 /* CyberNW centered 3x header logo */
 header, .topbar, .navbar, .nav-inner { min-height: 140px; overflow: visible; }
 .nav-brand { order: 2; margin: 0 18px; display: inline-flex; align-items: center; flex: 0 0 auto; }
