@@ -4,12 +4,14 @@
   "doc_hash": "4a258cab99c4a84b",
   "total_chunks": 424,
   "processed_hashes": [
+    "19e4609cc37e4086",
     "f8f5d837eb0f22f1"
   ],
   "review_cursor": 0,
   "covered_topics": [
-    "Три кити безпеки даних: Тріада CIA"
+    "Три кити безпеки даних: Тріада CIA",
+    "Зберігай секрети окремо: Конфіденційність та розділення даних"
   ],
-  "last_run_date": "2026-12-19",
-  "last_exam_date": "2026-12-19"
+  "last_run_date": "2026-12-20",
+  "last_exam_date": "2026-12-20"
 }
